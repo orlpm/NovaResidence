@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import { useAuthStore } from '../../stores/authStore'
 import { residentService } from '../../lib/residentService'
 import { commonAreaService, type AreaReservationDto, type CommonAreaListDto } from '../../lib/commonAreaService'
+import { toAuthenticatedUploadUrl } from '../../lib/uploadUrl'
 
 export default function ResidentCommonAreas() {
   const { user } = useAuthStore()
@@ -101,7 +102,7 @@ export default function ResidentCommonAreas() {
                 }
                 return urls.length > 0 ? (
                   <div className="mt-3 flex gap-2 overflow-x-auto">
-                    {urls.map(url => <img key={url} src={url} alt="" className="h-24 w-32 rounded-lg object-cover" />)}
+                    {urls.map(url => <img key={url} src={toAuthenticatedUploadUrl(url)} alt="" className="h-24 w-32 rounded-lg object-cover" />)}
                   </div>
                 ) : null
               })()}

@@ -53,6 +53,9 @@ yarn-error.log*
 *.db-wal
 data/
 
+## Documentos bajados de Drive. El puente no los versiona hasta adoptarlos en docs/.
+docs/desde-drive/
+
 ## Runtime artifacts
 playwright-report/
 test-results/

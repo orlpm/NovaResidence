@@ -18,6 +18,7 @@ export interface ResidentWithUnitDto extends ResidentDto {
   unitNumber: string
   buildingName: string
   condominiumId?: string
+  buildingId?: string | null
 }
 
 export interface CreateResidentRequest {

@@ -55,12 +55,21 @@ public interface IApplicationDbContext
     DbSet<Domain.Entities.Communications.ForumComment> ForumComments { get; }
     DbSet<Domain.Entities.Communications.ForumPostAttachment> ForumPostAttachments { get; }
 
+    // Visits
+    DbSet<Domain.Entities.Visits.Visit> Visits { get; }
+
     // Procedures Module
     DbSet<Domain.Entities.Procedures.ResidentProcedure> ResidentProcedures { get; }
     DbSet<Domain.Entities.Procedures.ProcedureTemplate> ProcedureTemplates { get; }
     
     // Notifications Module
     DbSet<Domain.Entities.Notifications.Notification> Notifications { get; }
+    DbSet<Domain.Entities.Notifications.PushDevice> PushDevices { get; }
+    DbSet<Domain.Entities.Communications.CommunicationOutbox> CommunicationOutbox { get; }
+    DbSet<Domain.Entities.Communications.WhatsappMonthlyQuota> WhatsappMonthlyQuotas { get; }
+    DbSet<Domain.Entities.Communications.WhatsappSession> WhatsappSessions { get; }
+    DbSet<Domain.Entities.Communications.WhatsappIncomingMessage> WhatsappIncomingMessages { get; }
+    DbSet<Domain.Entities.Communications.WhatsappConsent> WhatsappConsents { get; }
     DbSet<Domain.Entities.Operations.ProviderAppointment> ProviderAppointments { get; }
     DbSet<Domain.Entities.Operations.CondominiumDocument> CondominiumDocuments { get; }
     DbSet<Domain.Entities.Operations.CondominiumAreaReservation> CondominiumAreaReservations { get; }

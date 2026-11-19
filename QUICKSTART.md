@@ -15,7 +15,7 @@ Terminal de la API, desde la raíz del repositorio:
 dotnet run --project src/Backend/NovaResidence.Api/NovaResidence.Api.csproj --urls http://localhost:5001
 ```
 
-Hace falta `Jwt:SecretKey` en user-secrets y la cadena de Postgres (`ConnectionStrings:Postgres` o `ConnectionStrings:Neon`). No uses `--no-launch-profile` al arrancar la API local, porque sin el perfil `Development` no carga user-secrets. El script `scripts/set-neon-connection.ps1` guarda la cadena sin mostrarla. No hace falta SQL Server ni `dotnet ef database update`. El arranque crea las tablas si faltan, aplica los parches pendientes de `PostgresSchemaPatch` (`001_payments_receipt_and_visit_access_code` y `002_parking_resident_and_visit_vehicle`) y, en Development, siembra el demo.
+Hace falta `Jwt:SecretKey` en user-secrets y la cadena de Postgres (`ConnectionStrings:Postgres` o `ConnectionStrings:Neon`). No uses `--no-launch-profile` al arrancar la API local, porque sin el perfil `Development` no carga user-secrets. El script `scripts/set-neon-connection.ps1` guarda la cadena sin mostrarla. No hace falta SQL Server ni `dotnet ef database update`. El arranque crea las tablas si faltan, aplica los parches pendientes de `PostgresSchemaPatch` y, en Development, siembra el demo. Los parches son `001_payments_receipt_and_visit_access_code`, `002_parking_resident_and_visit_vehicle`, `003_user_condominium_role_building` y `004_push_devices`. Reinicia la API después de cambiar el seeder de permisos para que un condominio ya creado reciba los códigos nuevos del SubAdmin.
 
 Terminal del web:
 
@@ -27,7 +27,20 @@ npm run dev
 
 Vite usa el puerto 3000. `src/Frontend/web/.env` debe apuntar a `http://localhost:5001/api`. Playwright levanta el mismo Vite en el puerto 3001. Swagger solo aparece en Development: `http://localhost:5001/swagger`.
 
+La app de bolsillo, desde `src/Frontend`, con `npm run mobile`. En esta PC se abre en `http://localhost:19006`. El puerto 8081 no está permitido por el CORS de la API. Cómo probarla con Maestro está en [src/Frontend/mobile/README.md](src/Frontend/mobile/README.md).
+
 Cuentas del demo: cualquier correo de la tabla del README, contraseña `Pass123.`
+
+## Documentos con Drive
+
+La carpeta `NovaResidence` de Google Drive es el puente con el celular. El código no se copia ahí. Desde la raíz:
+
+```powershell
+./scripts/drive-docs.ps1 push
+./scripts/drive-docs.ps1 pull
+```
+
+`push` deja el markdown del repo en `NovaResidence/desde-el-repo`. `pull` baja lo demás, incluido un Doc de Google convertido a texto, a `docs/desde-drive`. Esa carpeta no se commitea. La primera vez hace falta rclone y autorizar la cuenta; el comando está en el comentario de `scripts/drive-docs.ps1`.
 
 ## Correo
 

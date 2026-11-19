@@ -31,6 +31,7 @@ import {
   type CreateIncidentRequest
 } from '../../lib/incidentService'
 import { condominiumService, type UserCondominiumDto } from '../../lib/condominiumService'
+import { toAuthenticatedUploadUrl } from '../../lib/uploadUrl'
 import { useAuthStore } from '../../stores/authStore'
 import { userManagementService, type StaffUserItem } from '../../lib/userManagementService'
 
@@ -419,12 +420,7 @@ export default function Incidents() {
     incident.reportedByName.toLowerCase().includes(searchTerm.toLowerCase())
   )
 
-  const getAttachmentUrl = (fileUrl: string) => {
-    if (/^https?:\/\//i.test(fileUrl)) return fileUrl
-    const apiUrl = (import.meta as any).env.VITE_API_URL || 'http://localhost:5001/api'
-    const apiBase = apiUrl.replace(/\/api\/?$/, '')
-    return `${apiBase}${fileUrl.startsWith('/') ? fileUrl : `/${fileUrl}`}`
-  }
+  const getAttachmentUrl = (fileUrl: string) => toAuthenticatedUploadUrl(fileUrl)
 
   const isImageAttachment = (contentType: string | null, fileName: string) => {
     if (contentType?.toLowerCase().startsWith('image/')) return true

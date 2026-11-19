@@ -1,0 +1,27 @@
+appId: com.domuscond.mobile
+url: http://localhost:19006
+name: Residente abre su lista de pases
+tags:
+  - critical
+  - resident
+---
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: resident@novaresidence.com
+      PASSWORD: "Pass123."
+- extendedWaitUntil:
+    visible: "Nueva Visita QR"
+    timeout: 60000
+- tapOn: "Visitas QR"
+- extendedWaitUntil:
+    visible: "Visitas y Pases QR"
+    timeout: 20000
+- assertVisible:
+    id: "open-new-visit-sheet-button"
+- scrollUntilVisible:
+    element:
+      text: "Mariana Gómez"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 50

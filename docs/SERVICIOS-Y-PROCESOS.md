@@ -12,7 +12,9 @@ Cada flecha es un paso que alguien hace o que la plataforma deja asentado. El ro
 
 | Servicio | A quién le ahorra trabajo | Qué queda demostrado |
 | --- | --- | --- |
-| Acceso y sesión | A cada rol, para no compartir una cuenta | Quién entró y que el correo es suyo |
+| Acceso y sesión | A cada rol, para no compartir una cuenta | Quién entró, que el correo es suyo y que puede borrar su cuenta |
+| App de bolsillo | A caseta, campo y administración fuera del escritorio | Las mismas pantallas en el navegador, y después en iPhone y Android |
+| Aviso en el dispositivo | A quien no está mirando el panel | El aviso llega al navegador o al teléfono registrado |
 | Alta del condominio | Al administrador nuevo | Torres, unidades y primeras invitaciones |
 | Comunidad | A administración y a caseta | Residente, personal y proveedor ligados a una unidad o a un rol |
 | Caseta y QR | Al guardia y al residente | Entrada y salida de la visita, una sola vez |
@@ -70,9 +72,58 @@ flowchart TD
 
 El personal que crea un administrador autenticado queda confirmado y no espera correo. El registro público sí espera la confirmación antes de entrar.
 
+Quien ya entró puede borrar su propia cuenta desde Avisos y privacidad. Escribe su contraseña y la palabra `ELIMINAR`. La plataforma olvida el nombre, el correo, el teléfono y la contraseña, apaga la sesión y quita los avisos de sus dispositivos. Los cargos, las visitas y las incidencias del condominio se quedan, sin esos datos. El último SuperAdmin activo no puede borrarse: primero tiene que haber otro.
+
+```mermaid
+flowchart TD
+    A[Entra a Avisos y privacidad] --> B[Escribe su contraseña]
+    B --> C[Escribe ELIMINAR]
+    C --> D{La contraseña coincide y no es el último SuperAdmin}
+    D -->|No| E[La cuenta sigue y ve el motivo]
+    D -->|Sí| F[Se anonimiza la persona y se cierra la sesión]
+    F --> G[Vuelve al inicio de sesión y ya no puede entrar]
+```
+
+## 1.1 Aviso en el dispositivo
+
+**Qué se vende.** El mismo aviso de la campana, en el navegador o en el teléfono, sin dejar la app abierta.
+
+**Valor.** Caseta, residente y administración se enteran de la visita, el paquete o la incidencia cuando no están en el panel.
+
+```mermaid
+flowchart TD
+    A[La persona pulsa Activar avisos] --> B{El navegador o el teléfono da permiso}
+    B -->|No| C[Ve cómo activarlo y puede reintentar]
+    B -->|Sí| D[Se guarda el dispositivo de esa cuenta]
+    D --> E[Un hecho operativo dispara el aviso]
+    E --> F[Llega al navegador o al teléfono registrado]
+    D --> G[Puede pedir un aviso de prueba]
+```
+
+En el navegador el dispositivo es una suscripción Web Push. En iPhone y Android, cuando la app está instalada, el mismo botón guarda el token del sistema. Si ese navegador no tiene servicio de avisos, la pantalla lo dice y el aviso sigue existiendo dentro de la app. Un aviso de prueba no se puede repetir antes de 30 segundos.
+
+## 1.2 App de bolsillo
+
+**Qué se vende.** La operación del día fuera del escritorio: residente, caseta, mantenimiento, limpieza, proveedor y administración de bolsillo.
+
+**Valor.** Es la misma API y las mismas cuentas. Contador y SuperAdmin siguen en la consola web. Hoy se usa en el navegador; el mismo proyecto es el que después se instala en iPhone y Android.
+
+```mermaid
+flowchart TD
+    A[Abre la app] --> B[Entra con su cuenta o con una cuenta demo]
+    B --> C{Su rol}
+    C -->|Residente| D[Hogar, visitas, pagos y comunidad]
+    C -->|Caseta| E[Escáner, paquetería y rondas]
+    C -->|Campo| F[Tareas, agenda y turno]
+    C -->|Admin o SubAdmin| G[Por aprobar, incidencias, avisos y buscador]
+    C -->|Contador o SuperAdmin| H[Aviso de que su consola es de escritorio]
+```
+
+El SubAdmin de bolsillo trabaja el condominio o la torre que tiene asignada. No condona cuotas ni cambia la estructura del edificio: eso sigue en el administrador.
+
 ## 2. Alta del administrador y suscripción
 
-**Qué se vende.** El arranque del cliente: una cuenta de administrador y un plan por unidad.
+**Qué se vende.** El arranque del cliente: una cuenta de administrador y dos planes por volumen con toda la plataforma incluida (`Profesional` a $39/unidad para 1–100 unidades y `Empresarial` a $29/unidad para 101–500 unidades con acompañamiento y desarrollos a medida).
 
 **Valor.** El edificio empieza sin que el operador del SaaS capture a mano cada torre. Si el pago de la plataforma se atrasa, el acceso se corta y se vuelve a abrir al condonar, sin tocar las cuotas de los residentes.
 
@@ -138,6 +189,8 @@ flowchart TD
 ```
 
 Sin ese vínculo, el residente existe en el padrón y no recibe las notificaciones. El formulario de personal ofrece mantenimiento, vigilancia y limpieza. El proveedor se incorpora por su propio rol.
+
+El SubAdmin puede quedar limitado a un edificio. Con ese alcance ve y opera esa torre: residentes, avisos, incidencias y reservaciones de su edificio. Sin edificio asignado, el alcance es el condominio. La baja de cargos y la configuración estructural no entran en ese rol.
 
 ## 5. Caseta y visitas con QR
 
@@ -340,7 +393,7 @@ El tablero no es un libro mayor, no concilia bancos y no exporta un archivo fisc
 
 ## Qué se puede prometer hoy
 
-Se puede prometer la operación del edificio: padrón, caseta, paquete, ronda, cuota, multa, incidencia, cita, cajón, reserva, aviso, voto, acta y expediente.
+Se puede prometer la operación del edificio: padrón, caseta, paquete, ronda, cuota, multa, incidencia, cita, cajón, reserva, aviso, voto, acta y expediente. También la app de bolsillo sobre esa misma operación, el aviso al dispositivo cuando el navegador o el teléfono lo permiten, y el borrado de la propia cuenta.
 
 Conviene decir con claridad lo que el piloto todavía no cierra, para no venderlo como incluido:
 
@@ -349,5 +402,7 @@ Conviene decir con claridad lo que el piloto todavía no cierra, para no venderl
 - CFDI, conciliación bancaria y libro mayor.
 - Recorrido GPS de la ronda y grabación propia de video.
 - Acuse del paquete frente al repartidor.
+- La publicación en App Store y Play Store. La app de bolsillo ya corre; la tienda y el aviso nativo en un teléfono real todavía no están cerrados.
+- WhatsApp de cobranza y la respuesta del residente. La regla está en [COMMUNICATION-AND-WHATSAPP-RULES.md](COMMUNICATION-AND-WHATSAPP-RULES.md). Hoy el residente puede llegar a reenviar su pase por su propio WhatsApp; el servidor no escribe ni lee ese canal.
 
 Esos límites protegen la venta. El valor que ya se entrega es la operación completa del condominio en un solo lugar, con cada rol viendo solo su trabajo.

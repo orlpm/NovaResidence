@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import { condominiumService, type UserCondominiumDto } from '../../lib/condominiumService'
 import { useAuthStore } from '../../stores/authStore'
 import { uploadRejection } from '../../lib/uploadLimits'
+import { toAuthenticatedUploadUrl } from '../../lib/uploadUrl'
 
 const imageExtensions = ['jpg', 'jpeg', 'png', 'webp']
 
@@ -291,7 +292,7 @@ export default function CommonAreas() {
               {parseImageUrls(area.imageUrlsJson).length > 0 && (
                 <div className="mt-3 flex gap-2 overflow-x-auto">
                   {parseImageUrls(area.imageUrlsJson).map(url => (
-                    <img key={url} src={url} alt="" className="h-20 w-28 rounded-lg object-cover border border-gray-200 dark:border-gray-700" />
+                    <img key={url} src={toAuthenticatedUploadUrl(url)} alt="" className="h-20 w-28 rounded-lg object-cover border border-gray-200 dark:border-gray-700" />
                   ))}
                 </div>
               )}

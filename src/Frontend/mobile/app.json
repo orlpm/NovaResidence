@@ -1,0 +1,54 @@
+{
+  "expo": {
+    "name": "DomusCond",
+    "slug": "domuscond-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "domuscond",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.domuscond.mobile",
+      "infoPlist": {
+        "NSCameraUsageDescription": "DomusCond necesita acceso a la cámara para escanear pases QR de visita y tomar fotos de evidencia o comprobantes.",
+        "NSPhotoLibraryUsageDescription": "DomusCond necesita acceso a tu galería para adjuntar comprobantes de pago y fotos de incidencias."
+      }
+    },
+    "android": {
+      "package": "com.domuscond.mobile",
+      "usesCleartextTraffic": true,
+      "permissions": [
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "VIBRATE"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Permitir a DomusCond usar la cámara para escanear códigos QR y capturar evidencias."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Permitir a DomusCond elegir fotos para comprobantes de pago o reportes."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#0284c7"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

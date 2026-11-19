@@ -145,6 +145,10 @@ export async function expireResidentInvitation(token: string): Promise<void> {
   `, [sentAt, new Date(), token])
 }
 
+export async function clearWhatsappQuota(condominiumId: string): Promise<void> {
+  await execute('DELETE FROM ops."WhatsappMonthlyQuotas" WHERE "CondominiumId" = $1::uuid', [condominiumId])
+}
+
 export async function ensureCondominiumRole(userId: string, condominiumId: string, role: number): Promise<void> {
   await execute(`
     INSERT INTO auth."UserCondominiumRoles" ("CondominiumId", "Role", "AssignedAt", "UserId")

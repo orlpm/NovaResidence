@@ -13,6 +13,7 @@ import {
   Send,
   ChevronRight
 } from 'lucide-react'
+import { toAuthenticatedUploadUrl } from '../../lib/uploadUrl'
 import { 
   communicationsService, 
   AnnouncementPriority,
@@ -722,7 +723,7 @@ export default function ResidentCommunications() {
                 {(selectedForumPost.attachments ?? []).length > 0 && (
                   <div className="mt-3 space-y-1">
                     {selectedForumPost.attachments.map(file => (
-                      <a key={file.id} href={file.fileUrl} target="_blank" rel="noreferrer" className="block text-sm text-sky-600">{file.fileName}</a>
+                      <a key={file.id} href={toAuthenticatedUploadUrl(file.fileUrl)} target="_blank" rel="noreferrer" className="block text-sm text-sky-600">{file.fileName}</a>
                     ))}
                   </div>
                 )}

@@ -53,6 +53,8 @@ export interface UserCondominiumDto {
   totalBuildings: number
   totalUnits: number
   createdAt: string
+  buildingId?: string | null
+  buildingName?: string | null
 }
 
 export interface GetCondominiumsResponse {

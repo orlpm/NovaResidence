@@ -424,53 +424,37 @@ export default function CondominiumUnits() {
   }
 
   const selectedBuilding = condo.buildings.find(b => b.id === selectedBuildingId)
-  
-  console.log('Estado actual:', {
-    condoId: id,
-    totalBuildings: condo.buildings.length,
-    selectedBuildingId,
-    selectedBuilding,
-    unitsCount: selectedBuilding?.units.length
-  })
 
   return (
     <div className="space-y-6 pb-8">
-      {/* Debug Info - Temporal */}
-      {process.env.NODE_ENV === 'development' && (
-        <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4 text-sm">
-          <strong>Debug:</strong> Edificios: {condo.buildings.length} | Edificio seleccionado: {selectedBuildingId} | Unidades: {selectedBuilding?.units.length || 0}
-        </div>
-      )}
-      
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3 min-w-0">
           <button 
             onClick={() => navigate(`/admin/condominiums/${id}`)}
-            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors shrink-0"
+            aria-label="Volver al condominio"
           >
             <ArrowLeft className="w-5 h-5 text-gray-500 dark:text-gray-400" />
           </button>
-          <div>
+          <div className="min-w-0">
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Edificios y Unidades</h1>
-            <p className="text-gray-500 dark:text-gray-400 text-sm">{condo.name}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 truncate">{condo.name}</p>
           </div>
         </div>
         
-        <div className="flex items-center gap-2 bg-gray-100 dark:bg-gray-700 px-4 py-2 rounded-lg">
-          <Layers className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+        <div className="flex items-center gap-2 bg-gray-100 dark:bg-gray-700 px-4 py-2 rounded-xl self-start sm:self-auto">
+          <Layers className="w-4 h-4 text-gray-500 dark:text-gray-400 shrink-0" />
           <span className="text-sm text-gray-600 dark:text-gray-300">
-            <strong>{condo.totalBuildings}</strong> edificios • <strong>{condo.totalUnits}</strong> unidades
+            <strong>{condo.totalBuildings}</strong> edificios · <strong>{condo.totalUnits}</strong> unidades
           </span>
         </div>
       </div>
 
-      <div className="flex gap-6 min-h-[600px]">
-        {/* Buildings Sidebar */}
-        <div className="w-80 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 flex flex-col shadow-sm max-h-[calc(100vh-200px)]">
-          <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
-            <h2 className="font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-2">
-              <Building2 className="w-4 h-4" /> Edificios
+      <div className="flex flex-col lg:flex-row gap-6 lg:min-h-[600px]">
+        <div className="w-full lg:w-80 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 flex flex-col shadow-sm lg:max-h-[calc(100vh-200px)]">
+          <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center gap-3">
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+              <Building2 className="w-5 h-5 text-gray-400" /> Edificios
             </h2>
             <button 
               onClick={() => setShowAddBuildingModal(true)}
@@ -488,13 +472,13 @@ export default function CondominiumUnits() {
                 onClick={() => setSelectedBuildingId(building.id)}
                 className={`p-4 rounded-xl cursor-pointer transition-all group ${
                   selectedBuildingId === building.id 
-                    ? 'bg-blue-50 dark:bg-blue-900/30 border-2 border-blue-500 shadow-sm' 
+                    ? 'bg-sky-50 dark:bg-sky-900/20 border-2 border-sky-500 shadow-sm' 
                     : 'hover:bg-gray-50 dark:hover:bg-gray-700 border-2 border-transparent'
                 }`}
               >
                 <div className="flex justify-between items-start">
                   <div>
-                    <h3 className={`font-semibold ${selectedBuildingId === building.id ? 'text-blue-700 dark:text-blue-400' : 'text-gray-900 dark:text-white'}`}>
+                    <h3 className={`font-semibold ${selectedBuildingId === building.id ? 'text-sky-700 dark:text-sky-400' : 'text-gray-900 dark:text-white'}`}>
                       {building.name}
                     </h3>
                     <div className="flex items-center gap-3 mt-1 text-sm text-gray-500 dark:text-gray-400">
@@ -530,18 +514,18 @@ export default function CondominiumUnits() {
         </div>
 
         {/* Units Grid */}
-        <div className="flex-1 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 flex flex-col shadow-sm max-h-[calc(100vh-200px)]">
-          <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
-            <h2 className="font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-2">
-              <Home className="w-4 h-4" /> 
-              {selectedBuilding ? `Unidades de ${selectedBuilding.name}` : 'Unidades'}
+        <div className="flex-1 min-w-0 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 flex flex-col shadow-sm lg:max-h-[calc(100vh-200px)]">
+          <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2 min-w-0">
+              <Home className="w-5 h-5 text-gray-400 shrink-0" />
+              <span className="truncate">{selectedBuilding ? `Unidades de ${selectedBuilding.name}` : 'Unidades'}</span>
             </h2>
             {selectedBuilding && (
               <button 
                 onClick={() => setShowAddUnitModal(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 transition-colors font-medium"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-sky-500 to-blue-600 text-white rounded-xl font-medium shadow-lg shadow-sky-500/25 hover:shadow-sky-500/40 transition-all shrink-0"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-5 h-5" />
                 Nueva Unidad
               </button>
             )}
@@ -567,7 +551,7 @@ export default function CondominiumUnits() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3">
                 {selectedBuilding.units
                   .sort((a, b) => {
                     // Ordenar primero por piso, luego por número de unidad
@@ -577,33 +561,23 @@ export default function CondominiumUnits() {
                   .map(unit => (
                   <div 
                     key={unit.id} 
-                    className="bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl p-4 hover:shadow-md hover:border-gray-300 dark:hover:border-gray-500 transition-all relative group cursor-pointer"
+                    className="bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl p-3 hover:shadow-md hover:border-gray-300 dark:hover:border-gray-500 transition-all cursor-pointer"
                     onClick={() => openEditUnit(unit)}
                   >
-                    <div className="text-center pb-8">
-                      <span className="text-2xl font-bold text-gray-800 dark:text-white">{unit.unitNumber}</span>
-                      <div className="mt-2 text-sm text-gray-500 dark:text-gray-400">Piso {unit.floor}</div>
-                      {unit.area && (
-                        <div className="mt-1 text-xs text-gray-400 dark:text-gray-500">{unit.area} m²</div>
-                      )}
-                    </div>
-                    
-                    <div className="absolute bottom-2 left-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button 
-                        onClick={(e) => { e.stopPropagation(); openEditUnit(unit); }}
-                        className="flex-1 px-2 py-1.5 text-xs bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors font-medium"
-                        title="Editar detalles"
-                      >
-                        Detalles
-                      </button>
-                      <button 
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="text-xl font-bold text-gray-900 dark:text-white">{unit.unitNumber}</span>
+                      <button
+                        type="button"
                         onClick={(e) => { e.stopPropagation(); handleDeleteUnit(unit.id); }}
-                        className="px-2 py-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-all"
-                        title="Eliminar unidad"
+                        className="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors shrink-0"
+                        aria-label={`Eliminar unidad ${unit.unitNumber}`}
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="w-5 h-5" />
                       </button>
                     </div>
+                    <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                      Piso {unit.floor}{unit.area ? ` · ${unit.area} m²` : ''}
+                    </p>
                   </div>
                 ))}
               </div>

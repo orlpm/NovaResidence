@@ -3,12 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "workspaces": [
-    "web"
+    "web",
+    "packages/shared",
+    "mobile"
   ],
   "scripts": {
     "web": "npm run dev --workspace=web",
     "mobile": "npm start --workspace=mobile",
-    "shared": "npm run build --workspace=shared",
+    "shared": "npm run build --workspace=@novaresidence/shared",
     "build:web": "npm run build --workspace=web",
     "build:mobile": "npm run build --workspace=mobile",
     "test": "npm test --workspaces",

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ExternalLink } from 'lucide-react'
 import { condominiumMapService } from '../lib/condominiumMapService'
 import { googleMapsEmbedUrl, isGoogleMapsLink } from '../lib/mapsPreview'
+import { toAuthenticatedUploadUrl } from '../lib/uploadUrl'
 
 function useMapsEmbed(url?: string | null) {
   const [embedUrl, setEmbedUrl] = useState<string | null>(null)
@@ -99,7 +100,7 @@ export function MapBackground({ url }: { url?: string | null }) {
   }
 
   if (url) {
-    return <img src={url} alt="map" className="absolute inset-0 h-full w-full object-cover opacity-70" />
+    return <img src={toAuthenticatedUploadUrl(url)} alt="map" className="absolute inset-0 h-full w-full object-cover opacity-70" />
   }
 
   return null

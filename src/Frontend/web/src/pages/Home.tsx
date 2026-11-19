@@ -28,12 +28,12 @@ export default function Home() {
 
   // Para "Comenzar Gratis" - salta la selección de plan
   const openFreeRegistration = () => {
-    navigate('/alta-administrador?plan=basico&skipPlan=1')
+    navigate('/alta-administrador?plan=profesional&skipPlan=1')
   }
 
   // Para "Comenzar Ahora" desde la sección de precios - muestra selección de plan
-  const openRegistration = (plan?: 'basico' | 'profesional' | 'empresarial') => {
-    const selectedPlan = plan || 'basico'
+  const openRegistration = (plan?: 'profesional' | 'empresarial') => {
+    const selectedPlan = plan || 'profesional'
     navigate(`/alta-administrador?plan=${selectedPlan}`)
   }
 
@@ -218,37 +218,21 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="grid lg:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            <PricingCard
-              name="Básico"
-              price="$49"
-              period="/unidad/mes"
-              description="Ideal para condominios pequeños de 1 a 20 unidades"
-              features={[
-                '1 a 20 unidades',
-                'Gestión de residentes',
-                'Cobros y pagos',
-                'Incidencias básicas',
-                '1 administrador',
-                'Soporte por email'
-              ]}
-              planId="basico"
-              onSelect={openRegistration}
-            />
+          <div className="grid lg:grid-cols-2 gap-8 max-w-4xl mx-auto">
             <PricingCard
               name="Profesional"
               price="$39"
               period="/unidad/mes"
-              description="Para condominios medianos de 21 a 100 unidades"
+              description="Acceso completo a toda la plataforma para condominios de 1 a 100 unidades"
               features={[
-                '21 a 100 unidades',
-                'Todo lo del plan Básico',
-                'Reportes avanzados',
-                'Comunicaciones y encuestas',
-                'Reserva de amenidades',
-                '3 administradores',
-                'Soporte prioritario',
-                'Plan recomendado'
+                '1 a 100 unidades',
+                'Todos los módulos incluidos',
+                'Cobros, pagos y estados de cuenta',
+                'Accesos con QR, caseta y bitácoras',
+                'Áreas comunes, mapas y reservaciones',
+                'Comunicaciones, encuestas y asambleas',
+                'Incidencias, proveedores y documentos',
+                '30 días de prueba gratis'
               ]}
               planId="profesional"
               highlighted={true}
@@ -258,16 +242,15 @@ export default function Home() {
               name="Empresarial"
               price="$29"
               period="/unidad/mes"
-              description="Para desarrollos grandes de 101 a 500 unidades"
+              description="Para desarrollos grandes o multi-condominio. Incluye implementación asistida y desarrollos a medida"
               features={[
-                '101 a 500 unidades',
-                'Todo del plan Profesional',
-                'Integraciones avanzadas',
-                'API personalizada',
-                'Multi-condominio',
-                'Administradores ilimitados',
-                'Soporte 24/7',
-                'Capacitación incluida'
+                '101 a 500+ unidades',
+                'Todos los módulos del plan Profesional',
+                'Multi-condominio y administradores ilimitados',
+                'Carga inicial asistida de unidades y residentes',
+                'Capacitación a administración y caseta',
+                'Desarrollos y reportes personalizados bajo cotización',
+                'Soporte prioritario'
               ]}
               planId="empresarial"
               onSelect={openRegistration}
@@ -483,8 +466,8 @@ interface PricingCardProps {
   description: string
   features: string[]
   highlighted?: boolean
-  planId: 'basico' | 'profesional' | 'empresarial'
-  onSelect: (planId: 'basico' | 'profesional' | 'empresarial') => void
+  planId: 'profesional' | 'empresarial'
+  onSelect: (planId: 'profesional' | 'empresarial') => void
 }
 
 function PricingCard({ name, price, period, description, features, highlighted = false, planId, onSelect }: PricingCardProps) {

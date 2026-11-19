@@ -92,6 +92,7 @@ const SecurityRounds = lazy(() => import('./pages/security/Rounds'))
 const SecurityQrAccess = lazy(() => import('./pages/security/QrAccess'))
 const AdminParking = lazy(() => import('./pages/admin/Parking'))
 const AdminFines = lazy(() => import('./pages/admin/Fines'))
+const AdminWhatsApp = lazy(() => import('./pages/admin/WhatsApp'))
 const ProviderAgenda = lazy(() => import('./pages/admin/ProviderAgenda'))
 const AdminDocuments = lazy(() => import('./pages/admin/Documents'))
 const ResidentCondominiumMap = lazy(() => import('./pages/resident/CondominiumMap'))
@@ -256,6 +257,7 @@ function App() {
         <Route path="incidents" element={<Incidents />} />
         <Route path="visits" element={<AdminVisits />} />
         <Route path="communications" element={<Communications />} />
+        <Route path="whatsapp" element={<AdminWhatsApp />} />
         <Route path="provider-agenda" element={<ProviderAgenda />} />
         <Route path="documents" element={<AdminDocuments />} />
         <Route path="parking" element={<AdminParking />} />

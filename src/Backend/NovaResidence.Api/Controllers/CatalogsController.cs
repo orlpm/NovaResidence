@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NovaResidence.Infrastructure.Persistence;
@@ -6,6 +7,7 @@ using NovaResidence.Shared.Models;
 namespace NovaResidence.Api.Controllers;
 
 [ApiController]
+[AllowAnonymous]
 [Route("api/[controller]")]
 public class CatalogsController : ControllerBase
 {

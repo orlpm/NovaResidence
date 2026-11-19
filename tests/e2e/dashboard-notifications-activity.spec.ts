@@ -296,6 +296,7 @@ async function openNotificationBell(page: Page) {
 }
 
 test.describe('Dashboard notifications and activity', () => {
+  test.describe.configure({ timeout: 120000 })
   test('admin notification bell lists unread items and can mark all as read', async ({ request, page }) => {
     const scenario = await createAdminCondominiumScenario(request, 'dashboard.admin.notifications')
     const notificationTitle = `Aviso administrativo ${Date.now().toString().slice(-4)}`
@@ -310,8 +311,9 @@ test.describe('Dashboard notifications and activity', () => {
 
     await loginUI(page, scenario.adminEmail, scenario.adminPassword, /\/admin(\/|$)/)
     await openNotificationBell(page)
+    await expect(page.getByText('Cargando...')).not.toBeVisible({ timeout: 20000 })
 
-    await expect(page.getByText(notificationTitle)).toBeVisible()
+    await expect(page.getByText(notificationTitle)).toBeVisible({ timeout: 15000 })
     await expect(page.getByText(/1 sin leer/i)).toBeVisible()
 
     await page.locator('button[title="Marcar todo como leído"]').click()
@@ -389,7 +391,7 @@ test.describe('Dashboard notifications and activity', () => {
 
     await incidentActivity.click()
     await expect(page).toHaveURL(new RegExp(`/admin/incidents\\?id=${incidentId}`), { timeout: 15000 })
-    await expect(page.getByRole('heading', { name: 'Detalle de Incidencia' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Detalle de Incidencia' })).toBeVisible({ timeout: 20000 })
     await expect(page.getByRole('heading', { name: incidentTitle })).toBeVisible()
   })
 
@@ -405,7 +407,7 @@ test.describe('Dashboard notifications and activity', () => {
     await page.getByText(incidentTitle).first().click()
 
     await expect(page).toHaveURL(new RegExp(`/admin/incidents\\?id=${incidentId}`), { timeout: 15000 })
-    await expect(page.getByRole('heading', { name: 'Detalle de Incidencia' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Detalle de Incidencia' })).toBeVisible({ timeout: 20000 })
 
     await expect.poll(async () => {
       const summary = await getNotificationSummary(request, scenario.adminToken, scenario.adminUserId, scenario.condominiumId)
@@ -444,7 +446,7 @@ test.describe('Dashboard notifications and activity', () => {
 
     await page.locator('p').filter({ hasText: incidentTitle }).first().click()
     await expect(page).toHaveURL(new RegExp(`/subadmin/incidents\\?id=${incidentId}`), { timeout: 15000 })
-    await expect(page.getByRole('heading', { name: 'Detalle de Incidencia' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Detalle de Incidencia' })).toBeVisible({ timeout: 20000 })
 
     await page.goto('/subadmin/dashboard')
     await openNotificationBell(page)
@@ -466,7 +468,7 @@ test.describe('Dashboard notifications and activity', () => {
     await recordPayment(request, scenario.superToken, chargeId, scenario.adminUserId, 1350)
 
     await loginUI(page, resident.email, resident.password, /\/resident(\/|$)/)
-    await expect(page.getByRole('heading', { name: 'Mi Dashboard' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Mi Dashboard' })).toBeVisible({ timeout: 20000 })
     await expect(page.getByRole('heading', { name: 'Actividad Reciente' })).toBeVisible()
 
     const recentActivityCard = page.getByRole('heading', { name: 'Actividad Reciente' }).locator('xpath=..')

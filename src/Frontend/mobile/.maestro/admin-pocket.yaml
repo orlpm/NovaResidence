@@ -1,0 +1,25 @@
+appId: com.domuscond.mobile
+url: http://localhost:19006
+name: Admin de bolsillo abre aprobaciones
+tags:
+  - critical
+  - admin
+---
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: admin@novaresidence.com
+      PASSWORD: "Pass123."
+- extendedWaitUntil:
+    visible: "Por Aprobar Hoy"
+    timeout: 60000
+- assertVisible: ".*Admin de Bolsillo.*"
+- tapOn: "Incidencias"
+- extendedWaitUntil:
+    visible: "Triage de Incidencias"
+    timeout: 20000
+- tapOn: "Buscador"
+- extendedWaitUntil:
+    visible:
+      id: "admin-directory-search-input"
+    timeout: 20000

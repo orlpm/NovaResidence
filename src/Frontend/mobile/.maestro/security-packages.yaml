@@ -1,0 +1,26 @@
+appId: com.domuscond.mobile
+url: http://localhost:19006
+name: Caseta prepara un paquete sin enviarlo
+tags:
+  - critical
+  - security
+---
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: security@novaresidence.com
+      PASSWORD: "Pass123."
+- extendedWaitUntil:
+    visible: "ESCANEAR PASE QR"
+    timeout: 60000
+- tapOn:
+    id: "security-quick-packages"
+- extendedWaitUntil:
+    visible: "Paquetería en 3 Toques"
+    timeout: 20000
+- assertVisible: "Toque 1: Elige el Departamento"
+- assertVisible: "Toque 2: Elige la Paquetería"
+- tapOn:
+    id: "carrier-chip-DHL"
+- assertVisible:
+    id: "notify-resident-package-button"

@@ -11,7 +11,7 @@ import { getApiErrorMessage } from '../../lib/apiErrors'
 interface AdminRegistrationWizardProps {
   isOpen: boolean
   onClose: () => void
-  initialPlan?: 'basico' | 'profesional' | 'empresarial'
+  initialPlan?: 'profesional' | 'empresarial'
   skipPlanSelection?: boolean // Nueva prop para saltar selección de plan
 }
 
@@ -25,7 +25,7 @@ interface RegistrationData {
     phoneNumber: string
     role: 'admin'
   }
-  selectedPlan?: 'basico' | 'profesional' | 'empresarial'
+  selectedPlan?: 'profesional' | 'empresarial'
 }
 
 interface RegisterResponse {

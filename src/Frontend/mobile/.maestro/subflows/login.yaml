@@ -1,0 +1,24 @@
+appId: com.domuscond.mobile
+url: http://localhost:19006
+tags:
+  - helper
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Iniciar sesión"
+    timeout: 30000
+- tapOn:
+    id: open-demo-accounts-button
+- repeat:
+    times: 12
+    while:
+      notVisible:
+        id: demo-account-${EMAIL}
+    commands:
+      - swipe:
+          start: "50%,72%"
+          end: "50%,48%"
+          duration: 300
+- tapOn:
+    id: demo-account-${EMAIL}

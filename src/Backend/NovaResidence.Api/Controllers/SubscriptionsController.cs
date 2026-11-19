@@ -12,6 +12,7 @@ using NovaResidence.Infrastructure.Services;
 namespace NovaResidence.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 public class SubscriptionPlansController : ControllerBase
 {

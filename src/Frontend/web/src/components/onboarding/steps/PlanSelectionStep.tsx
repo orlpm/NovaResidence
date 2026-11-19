@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { Check, Zap, Star, Crown, ChevronLeft, Clock } from 'lucide-react'
+import { Check, Star, Crown, ChevronLeft, Clock } from 'lucide-react'
 
 interface PlanSelectionStepProps {
-  selectedPlan?: 'basico' | 'profesional' | 'empresarial'
-  onUpdate: (plan: 'basico' | 'profesional' | 'empresarial') => void
+  selectedPlan?: 'profesional' | 'empresarial'
+  onUpdate: (plan: 'profesional' | 'empresarial') => void
   onNext: () => void
   onBack: () => void
   onSkip?: () => void
@@ -11,37 +11,21 @@ interface PlanSelectionStepProps {
 
 const plans = [
   {
-    id: 'basico' as const,
-    name: 'Básico',
-    icon: Zap,
-    price: '$49',
-    period: '/unidad/mes',
-    description: 'Ideal para condominios pequeños de 1 a 20 unidades',
-    features: [
-      '1 a 20 unidades',
-      'Gestión de residentes',
-      'Cobros y pagos',
-      'Incidencias básicas',
-      'Soporte por email',
-      '1 administrador'
-    ],
-    color: 'from-blue-500 to-cyan-500'
-  },
-  {
     id: 'profesional' as const,
     name: 'Profesional',
     icon: Star,
     price: '$39',
     period: '/unidad/mes',
-    description: 'Para condominios medianos de 21 a 100 unidades',
+    description: 'Acceso completo a toda la plataforma para condominios de 1 a 100 unidades',
     features: [
-      '21 a 100 unidades',
-      'Todo lo del plan Básico',
-      'Reportes avanzados',
-      'Comunicaciones y encuestas',
-      'Reserva de amenidades',
-      '3 administradores',
-      'Soporte prioritario'
+      '1 a 100 unidades',
+      'Todos los módulos incluidos',
+      'Cobros, pagos y estados de cuenta',
+      'Accesos con QR, caseta y bitácoras',
+      'Áreas comunes, mapas y reservaciones',
+      'Comunicaciones, encuestas y asambleas',
+      'Incidencias, proveedores y documentos',
+      '30 días de prueba gratis'
     ],
     color: 'from-sky-500 to-blue-600',
     popular: true
@@ -52,16 +36,15 @@ const plans = [
     icon: Crown,
     price: '$29',
     period: '/unidad/mes',
-    description: 'Para desarrollos grandes de 101 a 500 unidades',
+    description: 'Para desarrollos grandes o multi-condominio. Incluye implementación asistida y desarrollos a medida',
     features: [
-      '101 a 500 unidades',
-      'Todo lo del plan Profesional',
-      'Integraciones avanzadas',
-      'Multi-condominio',
-      'API personalizada',
-      'Administradores ilimitados',
-      'Soporte 24/7',
-      'Capacitación incluida'
+      '101 a 500+ unidades',
+      'Todos los módulos del plan Profesional',
+      'Multi-condominio y administradores ilimitados',
+      'Carga inicial asistida de unidades y residentes',
+      'Capacitación a administración y caseta',
+      'Desarrollos y reportes personalizados bajo cotización',
+      'Soporte prioritario'
     ],
     color: 'from-purple-500 to-pink-500'
   }
@@ -70,7 +53,7 @@ const plans = [
 export default function PlanSelectionStep({ selectedPlan, onUpdate, onNext, onBack, onSkip }: PlanSelectionStepProps) {
   const [selected, setSelected] = useState(selectedPlan)
 
-  const handleSelect = (planId: 'basico' | 'profesional' | 'empresarial') => {
+  const handleSelect = (planId: 'profesional' | 'empresarial') => {
     setSelected(planId)
     onUpdate(planId)
   }
@@ -104,7 +87,7 @@ export default function PlanSelectionStep({ selectedPlan, onUpdate, onNext, onBa
       )}
 
       {/* Grid de planes - más ancho con mejor espaciado */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 max-w-6xl mx-auto">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 max-w-4xl mx-auto">
         {plans.map((plan) => {
           const Icon = plan.icon
           const isSelected = selected === plan.id

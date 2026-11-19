@@ -42,6 +42,7 @@ import {
   type UpdateFeeConfigurationRequest
 } from '../../lib/billingService'
 import { condominiumService, type UserCondominiumDto } from '../../lib/condominiumService'
+import { toAuthenticatedUploadUrl } from '../../lib/uploadUrl'
 import { useAuthStore } from '../../stores/authStore'
 
 type TabType = 'charges' | 'balances' | 'summary' | 'config' | 'pending'
@@ -903,7 +904,7 @@ export default function Billing() {
                             <div className="flex flex-col items-center gap-3 lg:w-48 flex-shrink-0">
                               {payment.proofImageUrl ? (
                                 <button
-                                  onClick={() => { setProofImageUrl(`http://localhost:5001${payment.proofImageUrl}`); setShowProofModal(true); }}
+                                  onClick={() => { setProofImageUrl(toAuthenticatedUploadUrl(payment.proofImageUrl)); setShowProofModal(true); }}
                                   className="w-full border-2 border-dashed border-sky-300 dark:border-sky-700 rounded-xl p-3 hover:bg-sky-50 dark:hover:bg-sky-900/20 transition-colors text-center"
                                 >
                                   {payment.proofImageUrl.endsWith('.pdf') ? (
@@ -914,7 +915,7 @@ export default function Billing() {
                                   ) : (
                                     <div className="flex flex-col items-center gap-1">
                                       <img
-                                        src={`http://localhost:5001${payment.proofImageUrl}`}
+                                        src={toAuthenticatedUploadUrl(payment.proofImageUrl)}
                                         alt="Comprobante"
                                         className="w-full max-h-24 object-contain rounded-lg"
                                       />

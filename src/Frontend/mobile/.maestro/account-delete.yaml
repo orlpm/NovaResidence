@@ -1,0 +1,45 @@
+appId: com.domuscond.mobile
+url: http://localhost:19006
+name: Borrar una cuenta de prueba y dejar las demo intactas
+tags:
+  - critical
+  - account
+---
+- runScript: scripts/ensure-e2e-delete-user.js
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: e2e-borrar@novaresidence.com
+      PASSWORD: "Pass123."
+- extendedWaitUntil:
+    visible:
+      id: open-account-button
+    timeout: 60000
+- tapOn:
+    id: open-account-button
+- extendedWaitUntil:
+    visible: "Avisos y privacidad"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: account-delete-password
+    direction: DOWN
+    timeout: 15000
+    visibilityPercentage: 50
+- tapOn:
+    id: account-delete-password
+- inputText: "Pass123."
+- tapOn:
+    id: account-delete-continue
+- extendedWaitUntil:
+    visible: "Escribe ELIMINAR para confirmar"
+    timeout: 15000
+- tapOn:
+    id: account-delete-confirm
+- inputText: "ELIMINAR"
+- tapOn:
+    id: account-delete-button
+- extendedWaitUntil:
+    visible: "Iniciar sesión"
+    timeout: 30000
+- runScript: scripts/verify-e2e-delete.js

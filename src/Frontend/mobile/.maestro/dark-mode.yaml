@@ -1,0 +1,31 @@
+appId: com.domuscond.mobile
+url: http://localhost:19006
+name: El usuario activa el modo oscuro
+tags:
+  - critical
+  - theme
+---
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: resident@novaresidence.com
+      PASSWORD: "Pass123."
+- extendedWaitUntil:
+    visible: "Nueva Visita QR"
+    timeout: 60000
+- assertVisible:
+    id: "app-root-light"
+- tapOn:
+    id: "theme-toggle-button"
+- assertVisible:
+    id: "app-root-dark"
+- tapOn: "Comunidad"
+- extendedWaitUntil:
+    visible: "Áreas Comunes"
+    timeout: 20000
+- assertVisible:
+    id: "app-root-dark"
+- tapOn:
+    id: "theme-toggle-button"
+- assertVisible:
+    id: "app-root-light"

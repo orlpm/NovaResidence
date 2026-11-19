@@ -394,7 +394,7 @@ test.describe('Communications business rules', () => {
 
     expect(subAdminCanViewAnnouncements.hasPermission).toBeTruthy()
     expect(subAdminCanCreateAnnouncements.hasPermission).toBeFalsy()
-    expect(subAdminCanPublishAnnouncements.hasPermission).toBeFalsy()
+    expect(subAdminCanPublishAnnouncements.hasPermission).toBeTruthy()
     expect(subAdminCanModerateForum.hasPermission).toBeFalsy()
 
     const adminLogin = await loginAPI(request, scenario.adminEmail, scenario.adminPassword)

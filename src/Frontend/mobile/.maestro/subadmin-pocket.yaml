@@ -1,0 +1,23 @@
+appId: com.domuscond.mobile
+url: http://localhost:19006
+name: SubAdmin entra con alcance de condominio
+tags:
+  - critical
+  - subadmin
+---
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: subadmin@novaresidence.com
+      PASSWORD: "Pass123."
+- extendedWaitUntil:
+    visible: "Por Aprobar Hoy"
+    timeout: 60000
+- assertVisible: ".*SubAdmin de Bolsillo.*"
+- tapOn: "Avisos"
+- extendedWaitUntil:
+    visible:
+      id: "admin-announcement-title-input"
+    timeout: 20000
+- assertVisible:
+    id: "admin-publish-announcement-button"

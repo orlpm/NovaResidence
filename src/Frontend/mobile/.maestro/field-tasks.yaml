@@ -1,0 +1,16 @@
+appId: com.domuscond.mobile
+url: http://localhost:19006
+name: Mantenimiento ve su bandeja de campo
+tags:
+  - critical
+  - field
+---
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: maintenance@novaresidence.com
+      PASSWORD: "Pass123."
+- extendedWaitUntil:
+    visible: "Mis Tareas de Hoy"
+    timeout: 60000
+- assertVisible: ".*Mantenimiento de Campo.*"

@@ -127,6 +127,23 @@ public class Resident : BaseEntity
     {
         Type = newType;
     }
+
+    /// <summary>
+    /// Drops the person's name and contact data and unlinks the login.
+    /// The unit keeps the resident row so charges and visits stay with the condominium.
+    /// </summary>
+    public void AnonymizeAfterAccountDeletion()
+    {
+        FirstName = "Residente";
+        LastName = "eliminado";
+        Email = $"deleted-{Id:N}@cuentas.invalid";
+        PhoneNumber = string.Empty;
+        UserId = null;
+        IsRegistered = false;
+        InvitationToken = null;
+        InvitationSentAt = null;
+        UpdatedAt = DateTime.UtcNow;
+    }
 }
 
 /// <summary>

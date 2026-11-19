@@ -7,6 +7,7 @@ import {
   ChatBubbleLeftRightIcon
 } from '@heroicons/react/24/outline'
 import { incidentService, type IncidentDetailDto, IncidentPriority, IncidentStatus } from '../../lib/incidentService'
+import { toAuthenticatedUploadUrl } from '../../lib/uploadUrl'
 import toast from 'react-hot-toast'
 
 function IncidentDetail() {
@@ -68,12 +69,7 @@ function IncidentDetail() {
     }
   }
 
-  const getAttachmentUrl = (fileUrl: string) => {
-    if (/^https?:\/\//i.test(fileUrl)) return fileUrl
-    const apiUrl = (import.meta as any).env.VITE_API_URL || 'http://localhost:5001/api'
-    const apiBase = apiUrl.replace(/\/api\/?$/, '')
-    return `${apiBase}${fileUrl.startsWith('/') ? fileUrl : `/${fileUrl}`}`
-  }
+  const getAttachmentUrl = (fileUrl: string) => toAuthenticatedUploadUrl(fileUrl)
 
   const isImageAttachment = (contentType: string | null, fileName: string) => {
     if (contentType?.toLowerCase().startsWith('image/')) return true

@@ -23,7 +23,9 @@ public record IncidentListDto(
     string? UnitNumber,
     int AttachmentCount,
     DateTime CreatedAt,
-    DateTime? ResolvedAt
+    DateTime? ResolvedAt,
+    Guid? UnitId = null,
+    Guid? BuildingId = null
 );
 
 public record IncidentDetailDto(

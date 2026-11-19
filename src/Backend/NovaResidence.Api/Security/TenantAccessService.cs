@@ -22,6 +22,10 @@ public interface ITenantAccessService
     Task<bool> CanAccessMeetingAttendeeAsync(ClaimsPrincipal user, Guid attendeeId, CancellationToken cancellationToken = default);
     Task<bool> CanAccessForumPostAsync(ClaimsPrincipal user, Guid forumPostId, CancellationToken cancellationToken = default);
     Task<bool> CanAccessForumCommentAsync(ClaimsPrincipal user, Guid forumCommentId, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Null = full condominium access. Guid = caller is scoped to that building/tower.
+    /// </summary>
+    Task<Guid?> GetCallerBuildingScopeAsync(ClaimsPrincipal user, Guid condominiumId, CancellationToken cancellationToken = default);
 }
 
 public class TenantAccessService : ITenantAccessService
@@ -77,15 +81,59 @@ public class TenantAccessService : ITenantAccessService
                 && r.Unit.Building.CondominiumId == condominiumId, cancellationToken);
     }
 
+    public async Task<Guid?> GetCallerBuildingScopeAsync(
+        ClaimsPrincipal user,
+        Guid condominiumId,
+        CancellationToken cancellationToken = default)
+    {
+        if (IsSuperAdmin(user))
+            return null;
+
+        var callerUserId = GetCallerUserId(user);
+        if (!callerUserId.HasValue)
+            return null;
+
+        var memberships = await _context.Users
+            .AsNoTracking()
+            .Where(u => u.Id == callerUserId.Value)
+            .SelectMany(u => u.CondominiumRoles)
+            .Where(cr => cr.CondominiumId == condominiumId)
+            .Select(cr => cr.BuildingId)
+            .ToListAsync(cancellationToken);
+
+        if (memberships.Count == 0)
+            return null;
+
+        // Any condo-wide membership unlocks the whole condominium.
+        if (memberships.Any(buildingId => buildingId == null))
+            return null;
+
+        return memberships.FirstOrDefault(buildingId => buildingId.HasValue);
+    }
+
     public async Task<bool> CanAccessUnitAsync(ClaimsPrincipal user, Guid unitId, CancellationToken cancellationToken = default)
     {
-        var condominiumId = await _context.Units
+        var unitInfo = await _context.Units
             .AsNoTracking()
             .Where(unit => unit.Id == unitId)
-            .Join(_context.Buildings.AsNoTracking(), unit => unit.BuildingId, building => building.Id, (_, building) => building.CondominiumId)
+            .Join(
+                _context.Buildings.AsNoTracking(),
+                unit => unit.BuildingId,
+                building => building.Id,
+                (unit, building) => new { unit.BuildingId, building.CondominiumId })
             .FirstOrDefaultAsync(cancellationToken);
 
-        return condominiumId != Guid.Empty && await CanAccessCondominiumAsync(user, condominiumId, cancellationToken);
+        if (unitInfo == null || unitInfo.CondominiumId == Guid.Empty)
+            return false;
+
+        if (!await CanAccessCondominiumAsync(user, unitInfo.CondominiumId, cancellationToken))
+            return false;
+
+        var buildingScope = await GetCallerBuildingScopeAsync(user, unitInfo.CondominiumId, cancellationToken);
+        if (buildingScope.HasValue && buildingScope.Value != unitInfo.BuildingId)
+            return false;
+
+        return true;
     }
 
     public async Task<bool> CanAccessUserAsync(ClaimsPrincipal user, Guid targetUserId, CancellationToken cancellationToken = default)
@@ -112,24 +160,37 @@ public class TenantAccessService : ITenantAccessService
 
     public async Task<bool> CanAccessVisitAsync(ClaimsPrincipal user, Guid visitId, CancellationToken cancellationToken = default)
     {
-        var condominiumId = await _context.Visits
+        var visit = await _context.Visits
             .AsNoTracking()
-            .Where(visit => visit.Id == visitId)
-            .Select(visit => visit.CondominiumId)
+            .Where(v => v.Id == visitId)
+            .Select(v => new { v.CondominiumId, v.UnitId })
             .FirstOrDefaultAsync(cancellationToken);
 
-        return condominiumId != Guid.Empty && await CanAccessCondominiumAsync(user, condominiumId, cancellationToken);
+        if (visit == null || visit.CondominiumId == Guid.Empty)
+            return false;
+
+        if (visit.UnitId != Guid.Empty)
+            return await CanAccessUnitAsync(user, visit.UnitId, cancellationToken);
+
+        return await CanAccessCondominiumAsync(user, visit.CondominiumId, cancellationToken);
     }
 
     public async Task<bool> CanAccessIncidentAsync(ClaimsPrincipal user, Guid incidentId, CancellationToken cancellationToken = default)
     {
-        var condominiumId = await _context.Incidents
+        var incident = await _context.Incidents
             .AsNoTracking()
-            .Where(incident => incident.Id == incidentId)
-            .Select(incident => incident.CondominiumId)
+            .Where(i => i.Id == incidentId)
+            .Select(i => new { i.CondominiumId, i.UnitId })
             .FirstOrDefaultAsync(cancellationToken);
 
-        return condominiumId != Guid.Empty && await CanAccessCondominiumAsync(user, condominiumId, cancellationToken);
+        if (incident == null || incident.CondominiumId == Guid.Empty)
+            return false;
+
+        if (incident.UnitId.HasValue)
+            return await CanAccessUnitAsync(user, incident.UnitId.Value, cancellationToken);
+
+        // Condo-wide incidents (no unit) remain visible to tower-scoped SubAdmins.
+        return await CanAccessCondominiumAsync(user, incident.CondominiumId, cancellationToken);
     }
 
     public async Task<bool> CanAccessProcedureAsync(ClaimsPrincipal user, Guid procedureId, CancellationToken cancellationToken = default)
@@ -145,24 +206,30 @@ public class TenantAccessService : ITenantAccessService
 
     public async Task<bool> CanAccessChargeAsync(ClaimsPrincipal user, Guid chargeId, CancellationToken cancellationToken = default)
     {
-        var condominiumId = await _context.Charges
+        var charge = await _context.Charges
             .AsNoTracking()
-            .Where(charge => charge.Id == chargeId)
-            .Select(charge => charge.CondominiumId)
+            .Where(c => c.Id == chargeId)
+            .Select(c => new { c.CondominiumId, c.UnitId })
             .FirstOrDefaultAsync(cancellationToken);
 
-        return condominiumId != Guid.Empty && await CanAccessCondominiumAsync(user, condominiumId, cancellationToken);
+        if (charge == null || charge.CondominiumId == Guid.Empty)
+            return false;
+
+        if (charge.UnitId != Guid.Empty)
+            return await CanAccessUnitAsync(user, charge.UnitId, cancellationToken);
+
+        return await CanAccessCondominiumAsync(user, charge.CondominiumId, cancellationToken);
     }
 
     public async Task<bool> CanAccessPaymentAsync(ClaimsPrincipal user, Guid paymentId, CancellationToken cancellationToken = default)
     {
-        var condominiumId = await _context.Payments
+        var chargeId = await _context.Payments
             .AsNoTracking()
             .Where(payment => payment.Id == paymentId)
-            .Join(_context.Charges.AsNoTracking(), payment => payment.ChargeId, charge => charge.Id, (_, charge) => charge.CondominiumId)
+            .Select(payment => payment.ChargeId)
             .FirstOrDefaultAsync(cancellationToken);
 
-        return condominiumId != Guid.Empty && await CanAccessCondominiumAsync(user, condominiumId, cancellationToken);
+        return chargeId != Guid.Empty && await CanAccessChargeAsync(user, chargeId, cancellationToken);
     }
 
     public async Task<bool> CanAccessAnnouncementAsync(ClaimsPrincipal user, Guid announcementId, CancellationToken cancellationToken = default)

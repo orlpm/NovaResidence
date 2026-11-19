@@ -49,10 +49,12 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             cr.HasKey("Id");
             
             cr.Property(x => x.CondominiumId).IsRequired();
+            cr.Property(x => x.BuildingId);
             cr.Property(x => x.Role).IsRequired();
             cr.Property(x => x.AssignedAt).IsRequired();
             
             cr.HasIndex(x => new { x.CondominiumId, x.Role });
+            cr.HasIndex(x => x.BuildingId);
         });
 
         // Audit fields

@@ -1,0 +1,38 @@
+appId: com.domuscond.mobile
+url: http://localhost:19006
+name: Mantenimiento recorre tareas, agenda y turno
+tags:
+  - critical
+  - field
+---
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: maintenance@novaresidence.com
+      PASSWORD: "Pass123."
+- extendedWaitUntil:
+    visible: "Mis Tareas de Hoy"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "Pendientes \\(.*\\)"
+    timeout: 20000
+- tapOn:
+    id: "field-tab-in_progress"
+- extendedWaitUntil:
+    visible: "Fuga en estacionamiento Torre A"
+    timeout: 20000
+- tapOn:
+    id: "field-tab-done"
+- extendedWaitUntil:
+    visible: "Luminaria fundida en lobby"
+    timeout: 15000
+- tapOn: "Agenda"
+- extendedWaitUntil:
+    visible: "Sin citas programadas"
+    timeout: 20000
+- tapOn: "Mi Turno"
+- extendedWaitUntil:
+    visible: "Mi Perfil de Campo"
+    timeout: 20000
+- assertVisible: "Miguel Ruiz"
+- assertVisible: "maintenance@novaresidence.com"

@@ -1,12 +1,12 @@
 # Roadmap
 
-Corte: 5 de noviembre de 2026. El mapa de servicios está en [docs/SERVICIOS-Y-PROCESOS.md](docs/SERVICIOS-Y-PROCESOS.md). Las reglas de cada proceso, en [docs/BUSINESS-PROCESSES.md](docs/BUSINESS-PROCESSES.md). Aquí solo se separa lo que ya sostiene un piloto de lo que falta para operarlo en serio.
+Corte: 11 de noviembre de 2026. El mapa de servicios está en [docs/SERVICIOS-Y-PROCESOS.md](docs/SERVICIOS-Y-PROCESOS.md). Las reglas de cada proceso, en [docs/BUSINESS-PROCESSES.md](docs/BUSINESS-PROCESSES.md). Aquí solo se separa lo que ya sostiene un piloto de lo que falta para operarlo en serio. El sitio de Azure sigue en el deploy del 6 de noviembre; lo de este corte está en local.
 
 ## Cerrado para el piloto
 
 - Identidad, invitaciones, roles de condominio y permisos de tres niveles.
 - Alta de condominio, torres, unidades y residentes.
-- Suscripción de plataforma: plan, cancelación, condonación y bloqueo de acceso.
+- Suscripción de plataforma: dos planes con todos los módulos incluidos (`Profesional` $39 MXN/unidad para 1–100 u y `Empresarial` $29 MXN/unidad para 101–500 u), cambio de plan, cancelación, condonación y bloqueo de acceso.
 - Cuotas, pago del residente, folio de recibo y multa reflejada en el estado de cuenta.
 - Incidencias asignables a mantenimiento, limpieza y proveedor, con cierre.
 - Agenda de visitas del proveedor.
@@ -27,12 +27,17 @@ Corte: 5 de noviembre de 2026. El mapa de servicios está en [docs/SERVICIOS-Y-P
 - Postgres en Neon para local y para el sitio publicado. La clave JWT no está en el repositorio.
 - Cobro sandbox de la suscripción de la plataforma con OpenPay. La tarjeta se tokeniza en el navegador.
 - Backend en .NET 10 LTS, sin dependencias con licencia comercial y sin paquetes vulnerables según NuGet. Mediator y Mapperly generan su código en compilación. Publicado en Azure el 6 de noviembre de 2026.
+- App de bolsillo en Expo para residente, caseta, mantenimiento, limpieza, proveedor y administración. Contador y SuperAdmin ven que su consola es de escritorio. Modo claro y oscuro. Probada con Maestro en el navegador, un flujo por perfil demo.
+- Aviso al dispositivo: suscripción Web Push en el navegador y token de Expo cuando exista un build nativo. El aviso de la campana intenta esa entrega.
+- Borrado de la propia cuenta con contraseña y la palabra `ELIMINAR`. Se anonimiza a la persona, se conserva la unidad y no se puede borrar al último SuperAdmin.
+- SubAdmin de operación, con permisos para asignar y cerrar incidencias, publicar avisos y administrar reservaciones, y con alcance opcional a un edificio (`BuildingId`).
 
 ## Fuera del piloto, a propósito
 
 - Comercio OpenPay de producción y cobro con tarjeta de la cuota del residente.
 - CFDI y facturación electrónica.
-- App móvil.
+- Publicación en App Store y Play Store, y el aviso nativo comprobado en un teléfono. La app ya existe y se prueba en el navegador.
+- WhatsApp bidireccional. La regla ya está en [docs/COMMUNICATION-AND-WHATSAPP-RULES.md](docs/COMMUNICATION-AND-WHATSAPP-RULES.md): outbox, línea del administrador para cobranza, reenvío del QR por el residente y webhook con firma. No está construido.
 - Base distinta para el sitio publicado y para las pruebas locales.
 
 El sandbox de OpenPay ya aceptó un cargo de la suscripción. Las llaves viven en user-secrets y en App Settings, con `UseSandbox` en true.
@@ -56,6 +61,6 @@ El orden importa. Las pantallas no son el bloqueo.
 - Acuse de entrega de paquetería.
 - Rondas con puestos y hora de paso.
 - Conciliación del estado de cuenta y exportación para el contador.
-- Retención y borrado de documentos e identificaciones.
+- Retención y borrado de documentos e identificaciones. El borrado de la cuenta de la persona ya existe; no borra el expediente del condominio.
 
 Esas piezas no se anticipan en el código hasta que un condominio piloto las pida.

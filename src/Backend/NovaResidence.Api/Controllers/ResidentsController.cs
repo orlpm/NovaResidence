@@ -7,6 +7,7 @@ using NovaResidence.Shared.Models;
 namespace NovaResidence.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 public class ResidentsController : ControllerBase
 {
@@ -78,7 +79,9 @@ public class ResidentsController : ControllerBase
             r.MoveOutDate,
             r.UnitId,
             r.Unit?.UnitNumber ?? "",
-            r.Unit?.Building?.Name ?? ""
+            r.Unit?.Building?.Name ?? "",
+            r.Unit?.Building?.CondominiumId,
+            r.Unit?.BuildingId
         )).ToList();
 
         return Ok(ApiResponse<List<ResidentWithUnitDto>>.SuccessResponse(result));
@@ -151,7 +154,8 @@ public class ResidentsController : ControllerBase
             resident.UnitId,
             unit?.UnitNumber ?? "N/A",
             unit?.Building?.Name ?? "N/A",
-            condominiumId
+            condominiumId,
+            unit?.BuildingId
         );
 
         return Ok(ApiResponse<ResidentWithUnitDto>.SuccessResponse(result));
@@ -418,7 +422,8 @@ public record ResidentWithUnitDto(
     Guid UnitId,
     string UnitNumber,
     string BuildingName,
-    Guid? CondominiumId = null
+    Guid? CondominiumId = null,
+    Guid? BuildingId = null
 );
 
 public record CreateResidentRequest(

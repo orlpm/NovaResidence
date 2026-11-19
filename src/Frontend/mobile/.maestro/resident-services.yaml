@@ -1,0 +1,41 @@
+appId: com.domuscond.mobile
+url: http://localhost:19006
+name: Residente recorre fallas, paquetes, avisos y vehículos
+tags:
+  - critical
+  - resident
+---
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: resident@novaresidence.com
+      PASSWORD: "Pass123."
+- extendedWaitUntil:
+    visible: "Nueva Visita QR"
+    timeout: 60000
+- tapOn: "Comunidad"
+- extendedWaitUntil:
+    visible: "Áreas Comunes"
+    timeout: 20000
+- tapOn:
+    id: "community-tab-incidents"
+- extendedWaitUntil:
+    visible:
+      id: "open-new-incident-sheet-button"
+    timeout: 20000
+- tapOn:
+    id: "community-tab-packages"
+- extendedWaitUntil:
+    visible: "Sin paquetes pendientes en caseta"
+    timeout: 20000
+- tapOn:
+    id: "community-tab-announcements"
+- extendedWaitUntil:
+    visible: "Corte de agua el sábado"
+    timeout: 20000
+- assertVisible: "Horario de alberca en verano"
+- tapOn:
+    id: "community-tab-vehicles"
+- extendedWaitUntil:
+    visible: "Registrar Vehículo de mi Unidad"
+    timeout: 20000

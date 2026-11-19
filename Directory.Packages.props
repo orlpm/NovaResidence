@@ -51,6 +51,9 @@
     <PackageVersion Include="Ardalis.GuardClauses" Version="4.5.0" />
     <PackageVersion Include="Ardalis.Result" Version="9.0.0" />
     <PackageVersion Include="MailKit" Version="4.18.2" />
+    <PackageVersion Include="WebPush" Version="1.0.12" />
+    <PackageVersion Include="Microsoft.AspNetCore.DataProtection" Version="10.0.14" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.14" />
   </ItemGroup>
 
   <ItemGroup Label="Testing">

@@ -12,6 +12,7 @@ using NovaResidence.Shared.Models;
 namespace NovaResidence.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 public class CondominiumsController : ControllerBase
 {

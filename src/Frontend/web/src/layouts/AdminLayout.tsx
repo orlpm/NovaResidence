@@ -20,6 +20,7 @@ import {
   CalendarCheck,
   CalendarClock,
   MessageSquare,
+  Phone,
   Shield,
   UserCheck,
   ClipboardCheck
@@ -56,6 +57,7 @@ const navigation = [
   { name: 'Visitas', href: '/admin/visits', icon: UserCheck },
   { name: 'Trámites', href: '/admin/procedures', icon: ClipboardCheck },
   { name: 'Comunicaciones', href: '/admin/communications', icon: MessageSquare },
+  { name: 'WhatsApp', href: '/admin/whatsapp', icon: Phone },
   { name: 'Agenda proveedores', href: '/admin/provider-agenda', icon: CalendarClock },
   { name: 'Documentos', href: '/admin/documents', icon: FileText },
   { name: 'Vehículos y cajones', href: '/admin/parking', icon: Map },

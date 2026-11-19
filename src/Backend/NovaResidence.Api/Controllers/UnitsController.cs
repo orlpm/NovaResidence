@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NovaResidence.Application.Common.Interfaces;
 using NovaResidence.Shared.Models;
@@ -6,6 +7,7 @@ using DomainUnit = NovaResidence.Domain.Entities.Condominiums.Unit;
 namespace NovaResidence.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 public class UnitsController : ControllerBase
 {

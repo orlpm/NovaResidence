@@ -1,0 +1,28 @@
+appId: com.domuscond.mobile
+url: http://localhost:19006
+name: Vigilancia abre la caseta y el escáner
+tags:
+  - critical
+  - security
+---
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: security@novaresidence.com
+      PASSWORD: "Pass123."
+- extendedWaitUntil:
+    visible: "ESCANEAR PASE QR"
+    timeout: 60000
+- assertVisible: "Caseta de Vigilancia"
+- tapOn:
+    id: "security-hero-scan-button"
+- extendedWaitUntil:
+    visible: "Lector Táctico de Caseta"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "scanner-manual-code-input"
+    direction: DOWN
+    timeout: 15000
+- assertVisible:
+    id: "scanner-validate-code-button"

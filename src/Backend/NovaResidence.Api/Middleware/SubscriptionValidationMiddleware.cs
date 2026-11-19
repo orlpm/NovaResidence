@@ -25,7 +25,9 @@ public class SubscriptionValidationMiddleware
         "/api/condominiums",
         "/api/dashboard",
         "/health",
-        "/swagger"
+        "/swagger",
+        "/api/webhooks",
+        "/uploads"
     };
 
     // Roles that bypass subscription checks (SuperAdmin manages the platform)

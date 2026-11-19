@@ -1,0 +1,30 @@
+appId: com.domuscond.mobile
+url: http://localhost:19006
+name: Contador y SuperAdmin ven consola de escritorio
+tags:
+  - critical
+  - desktop
+---
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: accountant@novaresidence.com
+      PASSWORD: "Pass123."
+- extendedWaitUntil:
+    visible: ".*tu consola es de escritorio.*"
+    timeout: 60000
+- assertVisible:
+    id: "desktop-only-logout-button"
+- tapOn:
+    id: "desktop-only-logout-button"
+- extendedWaitUntil:
+    visible: "Iniciar sesión"
+    timeout: 20000
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: superadmin@novaresidence.com
+      PASSWORD: "Pass123."
+- extendedWaitUntil:
+    visible: ".*tu consola es de escritorio.*"
+    timeout: 60000

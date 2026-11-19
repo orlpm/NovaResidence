@@ -8,10 +8,12 @@ namespace NovaResidence.Infrastructure.Services;
 public class OperationalNotifier : IOperationalNotifier
 {
     private readonly IApplicationDbContext _context;
+    private readonly IPushNotificationSender _push;
 
-    public OperationalNotifier(IApplicationDbContext context)
+    public OperationalNotifier(IApplicationDbContext context, IPushNotificationSender push)
     {
         _context = context;
+        _push = push;
     }
 
     public async Task NotifyUsersAsync(
@@ -44,6 +46,7 @@ public class OperationalNotifier : IOperationalNotifier
         }
 
         await _context.SaveChangesAsync(cancellationToken);
+        await _push.SendAsync(distinctIds, title, message, actionUrl, cancellationToken);
     }
 
     public async Task NotifyRoleAsync(

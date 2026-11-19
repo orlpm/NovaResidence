@@ -15,7 +15,7 @@ interface OnboardingWizardProps {
   isOpen?: boolean
   onClose?: () => void
   onComplete?: (data: OnboardingData) => void
-  initialPlan?: 'basico' | 'profesional' | 'empresarial'
+  initialPlan?: 'profesional' | 'empresarial'
   isEmbedded?: boolean
   initialData?: OnboardingData
   initialStep?: number

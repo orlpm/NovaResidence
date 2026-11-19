@@ -1,0 +1,10 @@
+---
+description: Antes de guiar o programar WhatsApp, Brevo, Expo push u otro proveedor de comunicación, verificar la documentación oficial vigente y no inventar menús ni pedir secretos.
+alwaysApply: true
+---
+
+# Proveedores de comunicación
+
+Cuando el trabajo toque WhatsApp, Meta, Brevo, Expo push, un webhook, un script de secretos o los clics de la consola de uno de esos proveedores, lee y sigue `.cursor/skills/communication-providers/SKILL.md` antes de escribir instrucciones o código.
+
+No des rutas de menú de memoria. Abre la documentación oficial listada en la skill y, si hay captura, usa los textos de esa captura. No pidas pegar secretos en el chat. No mandes a pegar un token de webhook si el proveedor va a llamar una dirección y esa dirección todavía no es pública.

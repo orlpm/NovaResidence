@@ -661,7 +661,7 @@ export default function SubscriptionExpired({ subscriptionInfo }: SubscriptionEx
               : 'Selecciona el plan ideal para tu condominio'}
           </p>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
             {plans.map((plan, index) => {
               const calc = calculations.find(c => c.planId === plan.id);
               const features = subscriptionService.parseFeatures(plan.features);

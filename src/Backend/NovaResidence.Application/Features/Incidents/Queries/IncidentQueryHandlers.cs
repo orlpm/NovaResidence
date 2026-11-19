@@ -156,28 +156,34 @@ public class GetCondominiumIncidentsQueryHandler : IRequestHandler<GetCondominiu
         var unitIds = incidents.Where(i => i.UnitId.HasValue).Select(i => i.UnitId!.Value).Distinct().ToList();
         var units = await _context.Units
             .Where(u => unitIds.Contains(u.Id))
-            .ToDictionaryAsync(u => u.Id, u => u.UnitNumber, cancellationToken);
+            .ToDictionaryAsync(u => u.Id, u => new { u.UnitNumber, u.BuildingId }, cancellationToken);
 
-        var result = incidents.Select(i => new IncidentListDto(
-            i.Id,
-            i.Title,
-            i.Description,
-            i.Type,
-            IncidentEnumHelpers.GetTypeName(i.Type),
-            i.Priority,
-            IncidentEnumHelpers.GetPriorityName(i.Priority),
-            i.Status,
-            IncidentEnumHelpers.GetStatusName(i.Status),
-            i.Location,
-            users.TryGetValue(i.ReportedById, out var reporter) ? reporter.Name : "Unknown",
-            users.TryGetValue(i.ReportedById, out var reporterData) && IncidentReporterHelpers.IsResidentRole(reporterData.Role),
-            users.TryGetValue(i.ReportedById, out var roleData) ? IncidentReporterHelpers.GetRoleLabel(roleData.Role) : "Desconocido",
-            i.AssignedToId.HasValue && users.TryGetValue(i.AssignedToId.Value, out var assignedUser) ? assignedUser.Name : null,
-            i.UnitId.HasValue ? units.GetValueOrDefault(i.UnitId.Value, "") : null,
-            i.Attachments.Count,
-            i.CreatedAt,
-            i.ResolvedAt
-        )).ToList();
+        var result = incidents.Select(i =>
+        {
+            var unit = i.UnitId.HasValue && units.TryGetValue(i.UnitId.Value, out var u) ? u : null;
+            return new IncidentListDto(
+                i.Id,
+                i.Title,
+                i.Description,
+                i.Type,
+                IncidentEnumHelpers.GetTypeName(i.Type),
+                i.Priority,
+                IncidentEnumHelpers.GetPriorityName(i.Priority),
+                i.Status,
+                IncidentEnumHelpers.GetStatusName(i.Status),
+                i.Location,
+                users.TryGetValue(i.ReportedById, out var reporter) ? reporter.Name : "Unknown",
+                users.TryGetValue(i.ReportedById, out var reporterData) && IncidentReporterHelpers.IsResidentRole(reporterData.Role),
+                users.TryGetValue(i.ReportedById, out var roleData) ? IncidentReporterHelpers.GetRoleLabel(roleData.Role) : "Desconocido",
+                i.AssignedToId.HasValue && users.TryGetValue(i.AssignedToId.Value, out var assignedUser) ? assignedUser.Name : null,
+                unit?.UnitNumber,
+                i.Attachments.Count,
+                i.CreatedAt,
+                i.ResolvedAt,
+                i.UnitId,
+                unit?.BuildingId
+            );
+        }).ToList();
 
         return Result.Success(result);
     }
@@ -228,7 +234,9 @@ public class GetUnitIncidentsQueryHandler : IRequestHandler<GetUnitIncidentsQuer
             unit?.UnitNumber,
             i.Attachments.Count,
             i.CreatedAt,
-            i.ResolvedAt
+            i.ResolvedAt,
+            i.UnitId,
+            unit?.BuildingId
         )).ToList();
 
         return Result.Success(result);
@@ -263,28 +271,34 @@ public class GetMyIncidentsQueryHandler : IRequestHandler<GetMyIncidentsQuery, R
         var unitIds = incidents.Where(i => i.UnitId.HasValue).Select(i => i.UnitId!.Value).Distinct().ToList();
         var units = await _context.Units
             .Where(u => unitIds.Contains(u.Id))
-            .ToDictionaryAsync(u => u.Id, u => u.UnitNumber, cancellationToken);
+            .ToDictionaryAsync(u => u.Id, u => new { u.UnitNumber, u.BuildingId }, cancellationToken);
 
-        var result = incidents.Select(i => new IncidentListDto(
-            i.Id,
-            i.Title,
-            i.Description,
-            i.Type,
-            IncidentEnumHelpers.GetTypeName(i.Type),
-            i.Priority,
-            IncidentEnumHelpers.GetPriorityName(i.Priority),
-            i.Status,
-            IncidentEnumHelpers.GetStatusName(i.Status),
-            i.Location,
-            users.TryGetValue(i.ReportedById, out var reporter) ? reporter.Name : "Unknown",
-            users.TryGetValue(i.ReportedById, out var reporterData) && IncidentReporterHelpers.IsResidentRole(reporterData.Role),
-            users.TryGetValue(i.ReportedById, out var roleData) ? IncidentReporterHelpers.GetRoleLabel(roleData.Role) : "Desconocido",
-            i.AssignedToId.HasValue && users.TryGetValue(i.AssignedToId.Value, out var assignedUser) ? assignedUser.Name : null,
-            i.UnitId.HasValue ? units.GetValueOrDefault(i.UnitId.Value, "") : null,
-            i.Attachments.Count,
-            i.CreatedAt,
-            i.ResolvedAt
-        )).ToList();
+        var result = incidents.Select(i =>
+        {
+            var unit = i.UnitId.HasValue && units.TryGetValue(i.UnitId.Value, out var u) ? u : null;
+            return new IncidentListDto(
+                i.Id,
+                i.Title,
+                i.Description,
+                i.Type,
+                IncidentEnumHelpers.GetTypeName(i.Type),
+                i.Priority,
+                IncidentEnumHelpers.GetPriorityName(i.Priority),
+                i.Status,
+                IncidentEnumHelpers.GetStatusName(i.Status),
+                i.Location,
+                users.TryGetValue(i.ReportedById, out var reporter) ? reporter.Name : "Unknown",
+                users.TryGetValue(i.ReportedById, out var reporterData) && IncidentReporterHelpers.IsResidentRole(reporterData.Role),
+                users.TryGetValue(i.ReportedById, out var roleData) ? IncidentReporterHelpers.GetRoleLabel(roleData.Role) : "Desconocido",
+                i.AssignedToId.HasValue && users.TryGetValue(i.AssignedToId.Value, out var assignedUser) ? assignedUser.Name : null,
+                unit?.UnitNumber,
+                i.Attachments.Count,
+                i.CreatedAt,
+                i.ResolvedAt,
+                i.UnitId,
+                unit?.BuildingId
+            );
+        }).ToList();
 
         return Result.Success(result);
     }
@@ -318,28 +332,34 @@ public class GetAssignedIncidentsQueryHandler : IRequestHandler<GetAssignedIncid
         var unitIds = incidents.Where(i => i.UnitId.HasValue).Select(i => i.UnitId!.Value).Distinct().ToList();
         var units = await _context.Units
             .Where(u => unitIds.Contains(u.Id))
-            .ToDictionaryAsync(u => u.Id, u => u.UnitNumber, cancellationToken);
+            .ToDictionaryAsync(u => u.Id, u => new { u.UnitNumber, u.BuildingId }, cancellationToken);
 
-        var result = incidents.Select(i => new IncidentListDto(
-            i.Id,
-            i.Title,
-            i.Description,
-            i.Type,
-            IncidentEnumHelpers.GetTypeName(i.Type),
-            i.Priority,
-            IncidentEnumHelpers.GetPriorityName(i.Priority),
-            i.Status,
-            IncidentEnumHelpers.GetStatusName(i.Status),
-            i.Location,
-            users.TryGetValue(i.ReportedById, out var reporter) ? reporter.Name : "Unknown",
-            users.TryGetValue(i.ReportedById, out var reporterData) && IncidentReporterHelpers.IsResidentRole(reporterData.Role),
-            users.TryGetValue(i.ReportedById, out var roleData) ? IncidentReporterHelpers.GetRoleLabel(roleData.Role) : "Desconocido",
-            i.AssignedToId.HasValue && users.TryGetValue(i.AssignedToId.Value, out var assignedUser) ? assignedUser.Name : null,
-            i.UnitId.HasValue ? units.GetValueOrDefault(i.UnitId.Value, "") : null,
-            i.Attachments.Count,
-            i.CreatedAt,
-            i.ResolvedAt
-        )).ToList();
+        var result = incidents.Select(i =>
+        {
+            var unit = i.UnitId.HasValue && units.TryGetValue(i.UnitId.Value, out var u) ? u : null;
+            return new IncidentListDto(
+                i.Id,
+                i.Title,
+                i.Description,
+                i.Type,
+                IncidentEnumHelpers.GetTypeName(i.Type),
+                i.Priority,
+                IncidentEnumHelpers.GetPriorityName(i.Priority),
+                i.Status,
+                IncidentEnumHelpers.GetStatusName(i.Status),
+                i.Location,
+                users.TryGetValue(i.ReportedById, out var reporter) ? reporter.Name : "Unknown",
+                users.TryGetValue(i.ReportedById, out var reporterData) && IncidentReporterHelpers.IsResidentRole(reporterData.Role),
+                users.TryGetValue(i.ReportedById, out var roleData) ? IncidentReporterHelpers.GetRoleLabel(roleData.Role) : "Desconocido",
+                i.AssignedToId.HasValue && users.TryGetValue(i.AssignedToId.Value, out var assignedUser) ? assignedUser.Name : null,
+                unit?.UnitNumber,
+                i.Attachments.Count,
+                i.CreatedAt,
+                i.ResolvedAt,
+                i.UnitId,
+                unit?.BuildingId
+            );
+        }).ToList();
 
         return Result.Success(result);
     }

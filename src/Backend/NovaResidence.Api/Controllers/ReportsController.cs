@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Mediator;
 using NovaResidence.Application.Features.Reports.Queries;
@@ -5,6 +6,7 @@ using NovaResidence.Application.Features.Reports.Queries;
 namespace NovaResidence.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 public class ReportsController : ControllerBase
 {

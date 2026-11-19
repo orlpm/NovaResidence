@@ -8,7 +8,7 @@ export interface OnboardingData {
     phoneNumber: string
   }
   // Plan Selection
-  selectedPlan?: 'basico' | 'profesional' | 'empresarial'
+  selectedPlan?: 'profesional' | 'empresarial'
   plan?: {
     name: string
     price: number

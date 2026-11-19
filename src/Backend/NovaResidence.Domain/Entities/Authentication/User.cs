@@ -121,12 +121,26 @@ public class User : BaseEntity
         EmailConfirmationTokenExpiresAt = null;
     }
 
-    public void AddCondominiumRole(Guid condominiumId, UserRole role)
+    public void AddCondominiumRole(Guid condominiumId, UserRole role, Guid? buildingId = null)
     {
-        if (_condominiumRoles.Any(cr => cr.CondominiumId == condominiumId && cr.Role == role))
+        var existing = _condominiumRoles.FirstOrDefault(cr =>
+            cr.CondominiumId == condominiumId
+            && cr.Role == role
+            && cr.BuildingId == buildingId);
+
+        if (existing != null)
             return;
 
-        _condominiumRoles.Add(new UserCondominiumRole(condominiumId, role));
+        // Same condo+role with a different building scope: update instead of duplicating.
+        var sameRole = _condominiumRoles.FirstOrDefault(cr =>
+            cr.CondominiumId == condominiumId && cr.Role == role);
+        if (sameRole != null)
+        {
+            sameRole.SetBuildingId(buildingId);
+            return;
+        }
+
+        _condominiumRoles.Add(new UserCondominiumRole(condominiumId, role, buildingId));
     }
 
     public void RemoveCondominiumRole(Guid condominiumId, UserRole role)
@@ -136,6 +150,13 @@ public class User : BaseEntity
         {
             _condominiumRoles.Remove(roleToRemove);
         }
+    }
+
+    public void SetCondominiumRoleBuilding(Guid condominiumId, UserRole role, Guid? buildingId)
+    {
+        var membership = _condominiumRoles.FirstOrDefault(cr =>
+            cr.CondominiumId == condominiumId && cr.Role == role);
+        membership?.SetBuildingId(buildingId);
     }
 
     public void UpdatePassword(string newPasswordHash)
@@ -182,23 +203,56 @@ public class User : BaseEntity
     {
         IsActive = false;
     }
+
+    /// <summary>
+    /// Removes the person's identifiers and kills the session. The row stays so
+    /// condominium history can keep pointing at a user id without a name or email.
+    /// </summary>
+    public void EraseForAccountDeletion(string anonymizedEmail, string unusablePasswordHash)
+    {
+        Guard.Against.NullOrWhiteSpace(anonymizedEmail, nameof(anonymizedEmail));
+        Guard.Against.NullOrWhiteSpace(unusablePasswordHash, nameof(unusablePasswordHash));
+
+        Email = anonymizedEmail;
+        FirstName = "Cuenta";
+        LastName = "eliminada";
+        PhoneNumber = null;
+        PasswordHash = unusablePasswordHash;
+        IsActive = false;
+        IsEmailConfirmed = false;
+        ClearRefreshToken();
+        ClearEmailConfirmationToken();
+        ClearPasswordResetToken();
+        IsDeleted = true;
+        DeletedAt = DateTime.UtcNow;
+        DeletedBy = Id.ToString();
+        UpdatedAt = DateTime.UtcNow;
+    }
 }
 
 /// <summary>
-/// Value object representing user's role in a specific condominium
+/// Value object representing user's role in a specific condominium.
+/// BuildingId null = whole condominium; set = scoped to that tower/building.
 /// </summary>
 public class UserCondominiumRole
 {
     public Guid CondominiumId { get; private set; }
+    public Guid? BuildingId { get; private set; }
     public UserRole Role { get; private set; }
     public DateTime AssignedAt { get; private set; }
 
     private UserCondominiumRole() { } // EF Core
 
-    public UserCondominiumRole(Guid condominiumId, UserRole role)
+    public UserCondominiumRole(Guid condominiumId, UserRole role, Guid? buildingId = null)
     {
         CondominiumId = condominiumId;
         Role = role;
+        BuildingId = buildingId;
         AssignedAt = DateTime.UtcNow;
+    }
+
+    public void SetBuildingId(Guid? buildingId)
+    {
+        BuildingId = buildingId;
     }
 }

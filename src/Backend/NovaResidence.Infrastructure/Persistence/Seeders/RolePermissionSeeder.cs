@@ -141,7 +141,8 @@ public class RolePermissionSeeder
             AddRolePermissionIfMissing(UserRole.CondominiumAdmin, permCode, true);
         }
 
-        // CondominiumSubAdmin - Limited access (can be customized per condominium)
+        // CondominiumSubAdmin - Operational condo/tower access (Option C).
+        // Financial write-offs and structural settings stay Admin-only.
         var subAdminPermissions = new[]
         {
             PermissionCodes.BILLING_VIEW,
@@ -153,12 +154,16 @@ public class RolePermissionSeeder
             PermissionCodes.RESIDENTS_EDIT,
             PermissionCodes.COMMUNICATIONS_VIEW_ANNOUNCEMENTS,
             PermissionCodes.COMMUNICATIONS_CREATE_ANNOUNCEMENTS,
+            PermissionCodes.COMMUNICATIONS_PUBLISH_ANNOUNCEMENTS,
             PermissionCodes.COMMUNICATIONS_VIEW_POLLS,
             PermissionCodes.COMMUNICATIONS_VIEW_MEETINGS,
             PermissionCodes.INCIDENTS_VIEW,
             PermissionCodes.INCIDENTS_CREATE,
+            PermissionCodes.INCIDENTS_ASSIGN,
+            PermissionCodes.INCIDENTS_CLOSE,
             PermissionCodes.INCIDENTS_VIEW_ALL,
             PermissionCodes.RESERVATIONS_VIEW,
+            PermissionCodes.RESERVATIONS_MANAGE,
             PermissionCodes.RESERVATIONS_VIEW_ALL,
             PermissionCodes.COMMON_AREAS_VIEW,
             PermissionCodes.COMMON_AREAS_MANAGE,

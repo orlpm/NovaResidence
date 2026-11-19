@@ -148,12 +148,14 @@ RolePermission: { role: Owner, permission: "billing.view" }
 |-----|----------|-------------|
 | **SuperAdmin** | 66/66 (100%) | Control total de la plataforma |
 | **CondominiumAdmin** | 54/66 (82%) | Gestión completa del condominio |
-| **SubAdmin** | 18/66 (27%) | Gestión limitada (residentes, facturación, comunicados, incidencias) |
+| **SubAdmin** | 26/66 (39%) | Operación del condominio o de una torre: residentes, cobranza de consulta y registro, avisos, incidencias, reservaciones, áreas, mapas y reportes. Sin condonación ni alta estructural. |
 | **Owner/Tenant** | 10/66 (15%) | Permisos básicos de residente |
 | **SecurityGuard** | 6/66 (9%) | Accesos, visitantes, incidencias |
 | **Maintenance** | 5/66 (8%) | Gestión de incidencias |
 | **ServiceProvider** | 2/66 (3%) | Ver/crear incidencias |
 | **Accountant** | 8/66 (12%) | Facturación y reportes financieros |
+
+El SubAdmin puede llevar `BuildingId` en su rol de condominio. Ese dato no es un permiso: acota las consultas de su panel a esa torre. Los códigos nuevos de su rol (`incidents.assign`, `incidents.close`, `communications.publish_announcements`, `reservations.manage`) salen de `RolePermissionSeeder` y hay que reiniciar la API una vez para que un condominio ya sembrado los reciba.
 
 ## 🚀 Uso en Frontend
 

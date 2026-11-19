@@ -1,0 +1,21 @@
+appId: com.domuscond.mobile
+url: http://localhost:19006
+name: Proveedor abre su agenda de citas
+tags:
+  - critical
+  - field
+---
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: provider@novaresidence.com
+      PASSWORD: "Pass123."
+- extendedWaitUntil:
+    visible: "Mis Tareas de Hoy"
+    timeout: 60000
+- assertVisible: ".*Proveedor Externo.*"
+- tapOn: "Agenda"
+- extendedWaitUntil:
+    visible: "Agenda de Citas"
+    timeout: 20000
+- assertVisible: "Sin citas programadas"

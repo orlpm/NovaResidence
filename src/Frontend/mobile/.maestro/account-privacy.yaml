@@ -1,0 +1,60 @@
+appId: com.domuscond.mobile
+url: http://localhost:19006
+name: Avisos y el borrado rechazan una contraseña mala
+tags:
+  - critical
+  - account
+---
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: resident@novaresidence.com
+      PASSWORD: "Pass123."
+- extendedWaitUntil:
+    visible: "Nueva Visita QR"
+    timeout: 60000
+- tapOn:
+    id: open-account-button
+- extendedWaitUntil:
+    visible: "Avisos y privacidad"
+    timeout: 20000
+- tapOn:
+    id: account-enable-push
+- extendedWaitUntil:
+    visible: "Permiso denegado. Actívalo en el candado de la barra de direcciones y vuelve a intentar."
+    timeout: 20000
+- assertVisible:
+    id: account-push-status
+- tapOn:
+    id: account-test-push
+- extendedWaitUntil:
+    visible: "No hay un dispositivo con avisos activos. Actívalos en este navegador o en el teléfono."
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: account-delete-password
+    direction: DOWN
+    timeout: 15000
+    visibilityPercentage: 50
+- tapOn:
+    id: account-delete-password
+- inputText: "mala"
+- tapOn:
+    id: account-delete-continue
+- extendedWaitUntil:
+    visible: "Escribe ELIMINAR para confirmar"
+    timeout: 15000
+- tapOn:
+    id: account-delete-button
+- assertNotVisible: "Escribe ELIMINAR para confirmar."
+- assertNotVisible: "La contraseña no coincide."
+- tapOn:
+    id: account-delete-confirm
+- inputText: "ELIMINAR"
+- tapOn:
+    id: account-delete-button
+- extendedWaitUntil:
+    visible: "La contraseña no coincide."
+    timeout: 20000
+- assertVisible: "Avisos y privacidad"
+- assertNotVisible: "Iniciar sesión"

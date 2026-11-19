@@ -1,0 +1,32 @@
+appId: com.domuscond.mobile
+url: http://localhost:19006
+name: Caseta registra una ronda
+tags:
+  - critical
+  - security
+---
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: security@novaresidence.com
+      PASSWORD: "Pass123."
+- extendedWaitUntil:
+    visible: "ESCANEAR PASE QR"
+    timeout: 60000
+- tapOn:
+    id: "security-quick-rounds"
+- extendedWaitUntil:
+    visible: "Bitácora de Rondas"
+    timeout: 20000
+- assertVisible: "Perímetro y Accesos"
+- scrollUntilVisible:
+    element:
+      id: "submit-security-round-button"
+    direction: DOWN
+    timeout: 15000
+    visibilityPercentage: 50
+- tapOn:
+    id: "submit-security-round-button"
+- extendedWaitUntil:
+    visible: "Ronda registrada: Perímetro y Accesos"
+    timeout: 20000

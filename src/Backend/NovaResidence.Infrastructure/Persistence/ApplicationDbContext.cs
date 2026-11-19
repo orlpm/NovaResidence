@@ -87,6 +87,13 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     
     // Notifications Module
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<PushDevice> PushDevices => Set<PushDevice>();
+    public DbSet<CommunicationOutbox> CommunicationOutbox => Set<CommunicationOutbox>();
+    public DbSet<WhatsappMonthlyQuota> WhatsappMonthlyQuotas => Set<WhatsappMonthlyQuota>();
+    public DbSet<WhatsappSession> WhatsappSessions => Set<WhatsappSession>();
+    public DbSet<WhatsappIncomingMessage> WhatsappIncomingMessages => Set<WhatsappIncomingMessage>();
+    public DbSet<WhatsappConsent> WhatsappConsents => Set<WhatsappConsent>();
+    public DbSet<CommunicationSweep> CommunicationSweeps => Set<CommunicationSweep>();
     public DbSet<ProviderAppointment> ProviderAppointments => Set<ProviderAppointment>();
     public DbSet<CondominiumDocument> CondominiumDocuments => Set<CondominiumDocument>();
     public DbSet<CondominiumAreaReservation> CondominiumAreaReservations => Set<CondominiumAreaReservation>();

@@ -16,7 +16,7 @@ test.describe('Dedicated admin registration flow', () => {
 
     await page.goto('/')
     await page.getByRole('button', { name: 'Comenzar Gratis' }).click()
-    await expect(page).toHaveURL(/\/alta-administrador\?plan=basico&skipPlan=1/)
+    await expect(page).toHaveURL(/\/alta-administrador\?plan=profesional&skipPlan=1/)
 
     await page.locator('input[placeholder="Juan"]').fill(profile.adminFirstName)
     await page.locator('input[placeholder="Pérez"]').fill(profile.adminLastName)

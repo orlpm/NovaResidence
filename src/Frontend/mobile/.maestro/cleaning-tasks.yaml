@@ -1,0 +1,22 @@
+appId: com.domuscond.mobile
+url: http://localhost:19006
+name: Limpieza ve su bandeja y su turno
+tags:
+  - critical
+  - field
+---
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: cleaning@novaresidence.com
+      PASSWORD: "Pass123."
+- extendedWaitUntil:
+    visible: "Mis Tareas de Hoy"
+    timeout: 60000
+- assertVisible: ".*Personal de Limpieza.*"
+- tapOn: "Mi Turno"
+- extendedWaitUntil:
+    visible: "Mi Perfil de Campo"
+    timeout: 20000
+- assertVisible: "Rosa Hernández"
+- assertVisible: "cleaning@novaresidence.com"

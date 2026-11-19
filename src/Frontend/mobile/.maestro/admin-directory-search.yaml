@@ -1,0 +1,25 @@
+appId: com.domuscond.mobile
+url: http://localhost:19006
+name: Admin busca en el directorio y no encuentra basura
+tags:
+  - critical
+  - admin
+---
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: admin@novaresidence.com
+      PASSWORD: "Pass123."
+- extendedWaitUntil:
+    visible: "Por Aprobar Hoy"
+    timeout: 60000
+- tapOn: "Buscador"
+- extendedWaitUntil:
+    visible: "Residentes y Unidades \\(.*\\)"
+    timeout: 20000
+- tapOn:
+    id: "admin-directory-search-input"
+- inputText: "ZZZNO"
+- extendedWaitUntil:
+    visible: "Sin resultados para tu búsqueda"
+    timeout: 15000

@@ -10,7 +10,7 @@ La lectura comercial, con un diagrama por servicio, está en [SERVICIOS-Y-PROCES
 | --- | --- |
 | SuperAdmin | Plataforma: clientes, planes, condonaciones, permisos globales. |
 | Administrador del condominio | Operación del edificio y la suscripción del SaaS. |
-| SubAdmin | Recorte del administrador, según permisos. |
+| SubAdmin | Operación del condominio o de una torre. No condona cuotas ni cambia la estructura. |
 | Contador | Cargos, comprobantes y reportes. |
 | Propietario e inquilino | Su unidad: cuotas, visitas, votaciones, paquetes, vehículos. |
 | Vigilancia | Caseta: visitas, paquetería, rondas, cámaras. |
@@ -21,7 +21,7 @@ El demo Residencial Pedregal Demo materializa a todos. Áreas, plano y cámara d
 
 ## Suscripción de la plataforma
 
-El administrador contrata DomusCond, no la cuota de mantenimiento. El plan cobra por unidad. El SuperAdmin, en `/superadmin/subscriptions`, cambia plan, cancela y condona meses. Cancelar corta el acceso: el guardia de suscripción muestra que hay que reactivarla. Condonar vuelve a abrir el acceso.
+El administrador contrata DomusCond, no la cuota de mantenimiento. Hay dos planes con todas las funciones incluidas: `Profesional` ($39 MXN/unidad/mes, 1 a 100 unidades) y `Empresarial` ($29 MXN/unidad/mes, 101 a 500 unidades, con implementación asistida y opción a desarrollos a medida). El plan `Básico` anterior queda desactivado y el seeder migra a `Profesional` cualquier suscripción que aún lo tuviera. El SuperAdmin, en `/superadmin/subscriptions`, cambia plan, cancela y condona meses. Cancelar corta el acceso: el guardia de suscripción muestra que hay que reactivarla. Condonar vuelve a abrir el acceso.
 
 OpenPay cobra esa suscripción en sandbox: el navegador tokeniza la tarjeta y el servidor registra el pago cuando el cargo queda completado. Extender, condonar o cambiar el plan no requiere un cargo. El comercio de producción y el pago con tarjeta de la cuota del residente siguen fuera.
 
@@ -35,6 +35,31 @@ OpenPay cobra esa suscripción en sandbox: el navegador tokeniza la tarjeta y el
 6. El proveedor se registra con rol Provider, queda confirmado, y hay que asegurarle el rol 7 en el condominio. No sale en el formulario de personal, que solo ofrece mantenimiento, vigilancia y limpieza.
 
 Sin `UserId` en el residente, las notificaciones masivas no lo alcanzan. La invitación es el paso que crea ese vínculo.
+
+El rol de SubAdmin puede guardar un `BuildingId`. Si lo tiene, el panel de bolsillo y las consultas de ese usuario se quedan en ese edificio. Si no lo tiene, el alcance es el condominio. El seeder le da ver y registrar cobranza, residentes, publicar avisos, asignar y cerrar incidencias, y administrar reservaciones, áreas y mapas. No le da la condonación ni el alta estructural del condominio.
+
+## Borrado de la propia cuenta
+
+La persona autenticada borra solo su cuenta. El cuerpo exige la contraseña actual y la confirmación exacta `ELIMINAR`.
+
+- Contraseña distinta: no se borra y la sesión sigue.
+- Confirmación distinta: no se borra.
+- Último SuperAdmin activo: no se borra. Tiene que existir otro SuperAdmin activo.
+- Si procede, el usuario queda inactivo, con correo `deleted-…@cuentas.invalid`, nombre «Cuenta eliminada» y una contraseña que no se puede reutilizar. Se revocan sus tokens.
+- El residente ligado se anonimiza como «Residente eliminado» y se le quita el `UserId`. La fila de la unidad se conserva para que cargos, visitas e incidencias sigan teniendo dueño de unidad.
+- Se borran las notificaciones y los dispositivos de aviso de ese usuario.
+
+Las cuentas demo no se usan para probar el borrado exitoso. La prueba crea `e2e-borrar@novaresidence.com`, la elimina y comprueba que ya no entra.
+
+## Aviso en el dispositivo
+
+Cada usuario puede registrar dispositivos en `auth."PushDevices"`. La plataforma es `web`, `ios` o `android`. El proveedor es `webpush` o `expo`.
+
+El navegador pide permiso, toma la llave pública y guarda la suscripción. iPhone y Android, con la app instalada y un proyecto de Expo, guardan el token del sistema. El aviso operativo que ya crea la campana también se intenta enviar a esos dispositivos. Un fallo de entrega no deshace el aviso de la campana. Un endpoint que ya no existe se revoca.
+
+`POST /api/account/push/test` manda un aviso de prueba a los dispositivos activos de esa cuenta y no acepta otro antes de 30 segundos. Si no hay dispositivo, la pantalla lo dice. La llave privada de Web Push no se imprime ni se documenta: vive en configuración o en `data/webpush-vapid.json`, que no se publica.
+
+WhatsApp todavía no opera. Cuando se construya, la cobranza sale por la línea del administrador, con cuota mensual y plantilla cerrada, y si esa línea falla el aviso cae a push y correo. El pase de visita lo reenvía el residente desde su propio WhatsApp. La respuesta del residente entra por webhook firmado y no se procesa dos veces. El detalle está en [COMMUNICATION-AND-WHATSAPP-RULES.md](COMMUNICATION-AND-WHATSAPP-RULES.md).
 
 ## Cuotas, recibo y estado de cuenta
 
@@ -123,3 +148,5 @@ El contador y el administrador leen tableros de cargos, cobranza y operación. N
 - El porcentaje de una encuesta vacía no puede romper la pantalla.
 - El proveedor puede recibir incidencias. Antes la asignación lo rechazaba.
 - Las rutas de documentos, agenda, paquetería, rondas, cajones y multas no dependen de un permiso nuevo.
+- El borrado de cuenta solo afecta al sujeto del JWT. Una contraseña mala o una confirmación distinta de `ELIMINAR` no anonimiza a nadie.
+- El último SuperAdmin activo no puede borrarse.

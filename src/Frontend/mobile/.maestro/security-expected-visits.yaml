@@ -1,0 +1,27 @@
+appId: com.domuscond.mobile
+url: http://localhost:19006
+name: Caseta busca las visitas del día
+tags:
+  - critical
+  - security
+---
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: security@novaresidence.com
+      PASSWORD: "Pass123."
+- extendedWaitUntil:
+    visible: "ESCANEAR PASE QR"
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      text: "Visitas Esperadas Hoy \\(.*\\)"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 50
+- tapOn:
+    id: "security-visits-search-input"
+- inputText: "ZZZNO"
+- extendedWaitUntil:
+    visible: "Sin visitas coincidentes hoy"
+    timeout: 15000

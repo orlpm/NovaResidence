@@ -9,6 +9,8 @@ using NovaResidence.Application.Common.Interfaces;
 using NovaResidence.Infrastructure.Persistence;
 using NovaResidence.Infrastructure.Persistence.Repositories;
 using NovaResidence.Infrastructure.Services;
+using NovaResidence.Infrastructure.Services.Whatsapp;
+using Microsoft.AspNetCore.DataProtection;
 using Azure.Identity;
 using Azure.Storage.Blobs;
 using Azure.Messaging.ServiceBus;
@@ -125,9 +127,47 @@ public static class DependencyInjection
         // Permission Service
         services.AddMemoryCache(); // For permission caching
         services.AddScoped<IPermissionService, PermissionService>();
+        services.AddHttpClient(PushNotificationSender.ExpoHttpClientName, client =>
+        {
+            client.BaseAddress = new Uri("https://exp.host/--/api/v2/");
+            client.Timeout = TimeSpan.FromSeconds(15);
+        });
+        services.AddSingleton<VapidKeyStore>();
+        services.AddScoped<IPushNotificationSender, PushNotificationSender>();
+        services.AddScoped<IAccountDeletionService, AccountDeletionService>();
         services.AddScoped<IOperationalNotifier, OperationalNotifier>();
+        services.AddDataProtection()
+            .PersistKeysToFileSystem(new DirectoryInfo(DataProtectionPath(configuration)))
+            .SetApplicationName("DomusCond");
+        services.AddSingleton<ISecretProtector, DataProtectionSecretProtector>();
+        services.AddSingleton<ChannelCircuitBreaker>();
+        services.AddScoped<ICommunicationOutboxService, CommunicationOutboxService>();
+        services.AddScoped<IMetaCloudWhatsAppSender, MetaCloudWhatsAppSender>();
+        services.AddScoped<ICommunicationDispatcher, CommunicationDispatcher>();
+        services.AddScoped<IWhatsappReceiptService, WhatsappReceiptService>();
+        services.AddScoped<ICommunicationSweep, CommunicationSweepService>();
+        services.AddHostedService<CommunicationDispatcherWorker>();
+        services.AddHostedService<CommunicationSweepWorker>();
+        services.AddHttpClient(MetaCloudWhatsAppSender.HttpClientName, client =>
+        {
+            client.BaseAddress = new Uri("https://graph.facebook.com/");
+            client.Timeout = TimeSpan.FromSeconds(20);
+        }).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
 
         return services;
+    }
+
+    private static string DataProtectionPath(IConfiguration configuration)
+    {
+        var configured = configuration["WhatsApp:KeyRingPath"];
+        var cwd = Directory.GetCurrentDirectory();
+        var path = !string.IsNullOrWhiteSpace(configured)
+            ? configured
+            : cwd.EndsWith("NovaResidence.Api", StringComparison.OrdinalIgnoreCase)
+                ? Path.Combine(cwd, "data", "dataprotection")
+                : Path.Combine(cwd, "src", "Backend", "NovaResidence.Api", "data", "dataprotection");
+        Directory.CreateDirectory(path);
+        return path;
     }
 
     private static void AddJwtAuthentication(IServiceCollection services, IConfiguration configuration)
@@ -159,6 +199,18 @@ public static class DependencyInjection
 
             options.Events = new JwtBearerEvents
             {
+                OnMessageReceived = context =>
+                {
+                    var accessToken = context.Request.Query["access_token"].ToString();
+                    var path = context.HttpContext.Request.Path;
+                    if (!string.IsNullOrEmpty(accessToken)
+                        && path.StartsWithSegments("/uploads", StringComparison.OrdinalIgnoreCase))
+                    {
+                        context.Token = accessToken;
+                    }
+
+                    return Task.CompletedTask;
+                },
                 OnAuthenticationFailed = context =>
                 {
                     if (context.Exception.GetType() == typeof(SecurityTokenExpiredException))

@@ -168,6 +168,107 @@ public static class SqliteSchemaPatch
         await AddColumnIfMissingAsync(context, "ALTER TABLE ParkingSpots ADD COLUMN ResidentId TEXT NULL;");
         await AddColumnIfMissingAsync(context, "ALTER TABLE ResidentVehicles ADD COLUMN ResidentId TEXT NULL;");
         await AddColumnIfMissingAsync(context, "ALTER TABLE Visits ADD COLUMN ResidentVehicleId TEXT NULL;");
+        await AddColumnIfMissingAsync(context, "ALTER TABLE UserCondominiumRoles ADD COLUMN BuildingId TEXT NULL;");
+
+        await context.Database.ExecuteSqlRawAsync("""
+            CREATE TABLE IF NOT EXISTS PushDevices (
+                Id TEXT NOT NULL CONSTRAINT PK_PushDevices PRIMARY KEY,
+                UserId TEXT NOT NULL,
+                Platform TEXT NOT NULL,
+                Provider TEXT NOT NULL,
+                Token TEXT NOT NULL,
+                P256dh TEXT NULL,
+                AuthSecret TEXT NULL,
+                CreatedAt TEXT NOT NULL,
+                LastSeenAt TEXT NOT NULL,
+                RevokedAt TEXT NULL
+            );
+            """);
+        await context.Database.ExecuteSqlRawAsync(
+            "CREATE UNIQUE INDEX IF NOT EXISTS IX_PushDevices_Token ON PushDevices (Token);");
+
+        await context.Database.ExecuteSqlRawAsync("""
+            CREATE TABLE IF NOT EXISTS CommunicationOutbox (
+                Id TEXT NOT NULL PRIMARY KEY,
+                CondominiumId TEXT NOT NULL,
+                UserId TEXT NULL,
+                Channel TEXT NOT NULL,
+                TemplateName TEXT NULL,
+                PayloadJson TEXT NOT NULL,
+                Status TEXT NOT NULL,
+                RetryCount INTEGER NOT NULL,
+                ScheduledAt TEXT NOT NULL,
+                LockedUntil TEXT NULL,
+                ProcessedAt TEXT NULL,
+                ProviderMessageId TEXT NULL,
+                ProviderStatus TEXT NULL,
+                ParentOutboxId TEXT NULL,
+                DedupKey TEXT NULL,
+                LineKind TEXT NOT NULL,
+                CreatedAt TEXT NOT NULL
+            );
+            """);
+        await context.Database.ExecuteSqlRawAsync("""
+            CREATE TABLE IF NOT EXISTS WhatsappMonthlyQuotas (
+                CondominiumId TEXT NOT NULL,
+                YearMonth TEXT NOT NULL,
+                UsedCount INTEGER NOT NULL,
+                MaxLimit INTEGER NOT NULL,
+                PRIMARY KEY (CondominiumId, YearMonth)
+            );
+            """);
+        await context.Database.ExecuteSqlRawAsync("""
+            CREATE TABLE IF NOT EXISTS WhatsappSessions (
+                Id TEXT NOT NULL PRIMARY KEY,
+                CondominiumId TEXT NOT NULL,
+                Provider TEXT NOT NULL,
+                WabaId TEXT NOT NULL,
+                PhoneNumberId TEXT NOT NULL,
+                DisplayPhone TEXT NOT NULL,
+                EncryptedAccessToken TEXT NOT NULL,
+                Status TEXT NOT NULL,
+                ConnectedAt TEXT NOT NULL,
+                RevokedAt TEXT NULL
+            );
+            """);
+        await context.Database.ExecuteSqlRawAsync("""
+            CREATE TABLE IF NOT EXISTS WhatsappIncomingMessages (
+                Id TEXT NOT NULL PRIMARY KEY,
+                ExternalMessageId TEXT NOT NULL,
+                FromE164 TEXT NOT NULL,
+                CondominiumId TEXT NOT NULL,
+                ResidentId TEXT NULL,
+                UserId TEXT NULL,
+                Body TEXT NOT NULL,
+                ReceivedAt TEXT NOT NULL,
+                ProcessedAt TEXT NULL,
+                Effect TEXT NOT NULL
+            );
+            """);
+        await context.Database.ExecuteSqlRawAsync("""
+            CREATE TABLE IF NOT EXISTS CommunicationSweeps (
+                Id TEXT NOT NULL PRIMARY KEY,
+                DayKey TEXT NOT NULL,
+                RanAt TEXT NOT NULL
+            );
+            """);
+        await context.Database.ExecuteSqlRawAsync("""
+            CREATE UNIQUE INDEX IF NOT EXISTS IX_CommunicationSweeps_DayKey
+                ON CommunicationSweeps (DayKey);
+            """);
+        await context.Database.ExecuteSqlRawAsync("""
+            CREATE TABLE IF NOT EXISTS WhatsappConsents (
+                Id TEXT NOT NULL PRIMARY KEY,
+                CondominiumId TEXT NOT NULL,
+                UserId TEXT NOT NULL,
+                ResidentId TEXT NULL,
+                PhoneE164 TEXT NOT NULL,
+                Scope TEXT NOT NULL,
+                Source TEXT NOT NULL,
+                AcceptedAt TEXT NOT NULL,
+                RevokedAt TEXT NULL
+            );
+            """);
     }
 
     private static async Task AddColumnIfMissingAsync(ApplicationDbContext context, string sql)

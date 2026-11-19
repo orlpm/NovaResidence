@@ -14,6 +14,7 @@ import {
 import { useAuthStore } from '../../stores/authStore';
 import toast from 'react-hot-toast';
 import { uploadRejection } from '../../lib/uploadLimits';
+import { toAuthenticatedUploadUrl } from '../../lib/uploadUrl';
 
 const STATUS_UI: Record<string, { label: string; color: string; bg: string; border: string; icon: React.ElementType; description: string }> = {
   Trial:     { label: 'Período de Prueba Gratis', color: 'text-blue-600 dark:text-blue-400',   bg: 'bg-blue-50 dark:bg-blue-500/10',     border: 'border-blue-200 dark:border-blue-500/30', icon: Gift,          description: 'Estás disfrutando de tu mes de prueba gratuito. Cuando finalice, necesitarás realizar un pago para continuar.' },
@@ -316,7 +317,7 @@ export default function SubscriptionStatusPage() {
               <Shield className="w-5 h-5 text-sky-500" />
               Planes Disponibles
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {plans.map(plan => {
                 const features = subscriptionService.parseFeatures(plan.features);
                 return (
@@ -804,7 +805,7 @@ export default function SubscriptionStatusPage() {
                     </p>
                     {payment.proofUrl && (
                       <a
-                        href={`http://localhost:5001${payment.proofUrl}`}
+                        href={toAuthenticatedUploadUrl(payment.proofUrl)}
                         target="_blank"
                         rel="noreferrer"
                         className="text-xs text-sky-600 dark:text-sky-400 hover:underline"
@@ -834,7 +835,7 @@ export default function SubscriptionStatusPage() {
             <Shield className="w-5 h-5 text-sky-500" />
             Planes Disponibles
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {plans.map(plan => {
               const features = subscriptionService.parseFeatures(plan.features);
               const isCurrent = subscription.plan.id === plan.id;

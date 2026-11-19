@@ -28,6 +28,7 @@ public class GetUserCondominiumsQueryHandler : IRequestHandler<GetUserCondominiu
         try
         {
             IQueryable<Domain.Entities.Condominiums.Condominium> query;
+            var membershipScope = new Dictionary<Guid, (Guid? BuildingId, string? BuildingName)>();
 
             // If UserId is empty, return all active condominiums (for admin users)
             if (request.UserId == Guid.Empty)
@@ -55,6 +56,33 @@ public class GetUserCondominiumsQueryHandler : IRequestHandler<GetUserCondominiu
                     return Result.Success(new List<UserCondominiumDto>());
                 }
 
+                var buildingIds = user!.CondominiumRoles
+                    .Where(cr => cr.BuildingId.HasValue)
+                    .Select(cr => cr.BuildingId!.Value)
+                    .Distinct()
+                    .ToList();
+
+                var buildingNames = buildingIds.Count == 0
+                    ? new Dictionary<Guid, string>()
+                    : await _context.Buildings
+                        .AsNoTracking()
+                        .Where(b => buildingIds.Contains(b.Id))
+                        .ToDictionaryAsync(b => b.Id, b => b.Name, cancellationToken);
+
+                foreach (var role in user.CondominiumRoles)
+                {
+                    string? buildingName = null;
+                    if (role.BuildingId.HasValue)
+                        buildingNames.TryGetValue(role.BuildingId.Value, out buildingName);
+
+                    // Prefer a building-scoped membership when present for that condo.
+                    if (!membershipScope.TryGetValue(role.CondominiumId, out var existing)
+                        || (existing.BuildingId == null && role.BuildingId.HasValue))
+                    {
+                        membershipScope[role.CondominiumId] = (role.BuildingId, buildingName);
+                    }
+                }
+
                 // Base query for active, non-deleted condominiums that belong to the user
                 query = _context.Condominiums
                     .Where(c => !c.IsDeleted && c.IsActive && userCondominiumIds.Contains(c.Id));
@@ -66,16 +94,22 @@ public class GetUserCondominiumsQueryHandler : IRequestHandler<GetUserCondominiu
                 .OrderByDescending(c => c.CreatedAt)
                 .ToListAsync(cancellationToken);
 
-            var result = condominiums.Select(c => new UserCondominiumDto(
-                c.Id,
-                c.Name,
-                c.Description,
-                $"{c.Address.Street}, {c.Address.City}, {c.Address.State}",
-                c.IsActive,
-                c.Buildings.Count,
-                c.Buildings.Sum(b => b.Units.Count),
-                c.CreatedAt
-            )).ToList();
+            var result = condominiums.Select(c =>
+            {
+                membershipScope.TryGetValue(c.Id, out var scope);
+                return new UserCondominiumDto(
+                    c.Id,
+                    c.Name,
+                    c.Description,
+                    $"{c.Address.Street}, {c.Address.City}, {c.Address.State}",
+                    c.IsActive,
+                    c.Buildings.Count,
+                    c.Buildings.Sum(b => b.Units.Count),
+                    c.CreatedAt,
+                    scope.BuildingId,
+                    scope.BuildingName
+                );
+            }).ToList();
 
             _logger.LogInformation("Found {Count} condominiums for user {UserId}", result.Count, request.UserId);
 

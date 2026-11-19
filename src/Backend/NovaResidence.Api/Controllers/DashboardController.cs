@@ -1,4 +1,5 @@
 using Mediator;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NovaResidence.Shared.Models;
 using NovaResidence.Application.Features.Dashboard.Queries;
@@ -6,6 +7,7 @@ using NovaResidence.Application.Features.Dashboard.Queries;
 namespace NovaResidence.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 public class DashboardController : ControllerBase
 {

@@ -73,7 +73,11 @@ test.describe('Security operational flows', () => {
     const mapId = asId(unwrapData(await createMapResponse.json()))
 
     const visitorName = `${visitProfile.residentFirstName} ${visitProfile.residentLastName}`
-    const expectedArrival = new Date(Date.now() + 60 * 60 * 1000).toISOString()
+    const now = new Date()
+    const endOfLocalDay = new Date(now)
+    endOfLocalDay.setHours(23, 59, 0, 0)
+    const plusOneHour = new Date(now.getTime() + 60 * 60 * 1000)
+    const expectedArrival = (plusOneHour < endOfLocalDay ? plusOneHour : endOfLocalDay).toISOString()
     const createVisitResponse = await request.post(`${API_BASE}/visits`, {
       headers: { Authorization: `Bearer ${scenario.adminToken}` },
       data: {

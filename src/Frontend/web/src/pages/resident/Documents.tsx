@@ -3,6 +3,7 @@ import toast from 'react-hot-toast'
 import { documentService, type CondominiumDocumentDto } from '../../lib/operationsService'
 import { residentService } from '../../lib/residentService'
 import { useAuthStore } from '../../stores/authStore'
+import { toAuthenticatedUploadUrl } from '../../lib/uploadUrl'
 
 export default function ResidentDocuments() {
   const { user } = useAuthStore()
@@ -42,7 +43,7 @@ export default function ResidentDocuments() {
       ) : (
         <div className="space-y-3">
           {documents.map(item => (
-            <a key={item.id} href={item.fileUrl} target="_blank" rel="noreferrer" className="block bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
+            <a key={item.id} href={toAuthenticatedUploadUrl(item.fileUrl)} target="_blank" rel="noreferrer" className="block bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
               <p className="font-semibold text-gray-900 dark:text-white">{item.title}</p>
               <p className="text-sm text-gray-500">{item.typeName}</p>
             </a>

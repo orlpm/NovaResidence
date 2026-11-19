@@ -4,6 +4,7 @@ import { residentService } from '../../lib/residentService';
 import { billingService, ChargeStatus, PaymentMethod, paymentMethodNames, type ChargePaymentDto } from '../../lib/billingService';
 import { CreditCardIcon, ExclamationTriangleIcon, ClockIcon, BanknotesIcon, XMarkIcon, ArrowUpTrayIcon, DocumentIcon, ShieldCheckIcon, EyeIcon } from '@heroicons/react/24/outline';
 import toast from 'react-hot-toast';
+import { toAuthenticatedUploadUrl } from '../../lib/uploadUrl';
 
 interface Charge {
   id: string;
@@ -414,7 +415,7 @@ function Payments() {
                             )}
                             {payment.proofImageUrl && (
                               <a
-                                href={`http://localhost:5001${payment.proofImageUrl}`}
+                                href={toAuthenticatedUploadUrl(payment.proofImageUrl)}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="p-1.5 text-sky-600 dark:text-sky-400 hover:bg-sky-100 dark:hover:bg-sky-900/30 rounded-lg transition-colors"

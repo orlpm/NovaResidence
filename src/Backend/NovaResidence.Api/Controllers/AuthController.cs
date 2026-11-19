@@ -17,6 +17,7 @@ using Microsoft.AspNetCore.WebUtilities;
 namespace NovaResidence.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 public class AuthController : ControllerBase
 {
@@ -52,6 +53,7 @@ public class AuthController : ControllerBase
     /// <summary>
     /// Register a new user
     /// </summary>
+    [AllowAnonymous]
     [HttpPost("register")]
     [ProducesResponseType(typeof(ApiResponse<RegisterUserResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<RegisterUserResponse>), StatusCodes.Status400BadRequest)]
@@ -401,7 +403,12 @@ public class AuthController : ControllerBase
             createdAt = u.CreatedAt,
             condominiumRoles = u.CondominiumRoles
                 .Where(cr => staffRoles.Contains(cr.Role))
-                .Select(cr => new { condominiumId = cr.CondominiumId, role = cr.Role.ToString() })
+                .Select(cr => new
+                {
+                    condominiumId = cr.CondominiumId,
+                    buildingId = cr.BuildingId,
+                    role = cr.Role.ToString()
+                })
                 .ToList()
         });
 
@@ -539,6 +546,7 @@ public class AuthController : ControllerBase
     /// <summary>
     /// Login with email and password
     /// </summary>
+    [AllowAnonymous]
     [HttpPost("login")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -595,6 +603,7 @@ public class AuthController : ControllerBase
     /// <summary>
     /// Refresh access token
     /// </summary>
+    [AllowAnonymous]
     [HttpPost("refresh")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -665,6 +674,7 @@ public class AuthController : ControllerBase
     /// <summary>
     /// Request password reset
     /// </summary>
+    [AllowAnonymous]
     [HttpPost("forgot-password")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request)
@@ -694,6 +704,7 @@ public class AuthController : ControllerBase
     /// <summary>
     /// Confirm email address
     /// </summary>
+    [AllowAnonymous]
     [HttpGet("confirm-email")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -730,6 +741,7 @@ public class AuthController : ControllerBase
     /// <summary>
     /// Resend email confirmation
     /// </summary>
+    [AllowAnonymous]
     [HttpPost("resend-email-confirmation")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> ResendEmailConfirmation([FromBody] ResendEmailConfirmationRequest request)
@@ -751,6 +763,7 @@ public class AuthController : ControllerBase
     /// <summary>
     /// Reset password using email token
     /// </summary>
+    [AllowAnonymous]
     [HttpPost("reset-password")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

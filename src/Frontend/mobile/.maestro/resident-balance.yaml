@@ -1,0 +1,21 @@
+appId: com.domuscond.mobile
+url: http://localhost:19006
+name: Residente con adeudo ve su saldo
+tags:
+  - critical
+  - resident
+---
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: resident2@novaresidence.com
+      PASSWORD: "Pass123."
+- extendedWaitUntil:
+    visible: "Hola Carla · Depto A-102"
+    timeout: 60000
+- assertVisible: "Saldo vencido"
+- tapOn: "Pagos"
+- extendedWaitUntil:
+    visible: "Depto A-102 · Cuotas y Recibos REC"
+    timeout: 20000
+- assertVisible: "Mantenimiento vencido"

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Mediator;
 using NovaResidence.Application.Common.Interfaces;
@@ -7,6 +8,7 @@ using NovaResidence.Shared.Models;
 namespace NovaResidence.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 public class BuildingsController : ControllerBase
 {

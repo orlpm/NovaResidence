@@ -13,5 +13,7 @@ public record UserCondominiumDto(
     bool IsActive,
     int TotalBuildings,
     int TotalUnits,
-    DateTime CreatedAt
+    DateTime CreatedAt,
+    Guid? BuildingId = null,
+    string? BuildingName = null
 );

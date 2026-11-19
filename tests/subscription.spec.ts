@@ -195,20 +195,22 @@ test.describe('Subscription Plans API', () => {
     
     const plans = await response.json();
     expect(plans).toBeInstanceOf(Array);
-    expect(plans.length).toBeGreaterThanOrEqual(3);
+    expect(plans.length).toBe(2);
     
     // Verify plan structure
-    const basicPlan = plans.find((p: any) => p.name === 'Básico');
-    expect(basicPlan).toBeTruthy();
-    expect(basicPlan.pricePerUnit).toBe(49);
-    expect(basicPlan.minUnits).toBe(1);
-    expect(basicPlan.maxUnits).toBe(20);
-    expect(basicPlan.trialDays).toBe(30);
-
     const proPlan = plans.find((p: any) => p.name === 'Profesional');
     expect(proPlan).toBeTruthy();
     expect(proPlan.isRecommended).toBe(true);
     expect(proPlan.pricePerUnit).toBe(39);
+    expect(proPlan.minUnits).toBe(1);
+    expect(proPlan.maxUnits).toBe(100);
+    expect(proPlan.trialDays).toBe(30);
+
+    const empPlan = plans.find((p: any) => p.name === 'Empresarial');
+    expect(empPlan).toBeTruthy();
+    expect(empPlan.pricePerUnit).toBe(29);
+    expect(empPlan.minUnits).toBe(101);
+    expect(empPlan.maxUnits).toBe(500);
   });
 
   test('GET /api/SubscriptionPlans/calculate returns pricing for 10 units', async ({ request }) => {
@@ -218,10 +220,10 @@ test.describe('Subscription Plans API', () => {
     const calcs = await response.json();
     expect(calcs).toBeInstanceOf(Array);
     
-    const basicCalc = calcs.find((c: any) => c.planName === 'Básico');
-    expect(basicCalc).toBeTruthy();
-    expect(basicCalc.monthlyTotal).toBe(490); // 49 * 10
-    expect(basicCalc.isEligible).toBe(true);
+    const proCalc = calcs.find((c: any) => c.planName === 'Profesional');
+    expect(proCalc).toBeTruthy();
+    expect(proCalc.monthlyTotal).toBe(390); // 39 * 10
+    expect(proCalc.isEligible).toBe(true);
   });
 
   test('GET /api/SubscriptionPlans/calculate rejects 0 units', async ({ request }) => {
@@ -417,7 +419,7 @@ test.describe('UI - Subscription Flow', () => {
     expect(response.status()).toBe(200);
     
     const plans = await response.json();
-    expect(plans.length).toBeGreaterThanOrEqual(3);
+    expect(plans.length).toBe(2);
     
     // Verify each plan has required fields
     for (const plan of plans) {
@@ -478,13 +480,7 @@ test.describe('Payment Required API Flow', () => {
     
     const calcs = await response.json();
     
-    // Básico (49/unit): should be eligible (1-20 units) — not eligible for 50
-    const basic = calcs.find((c: any) => c.planName === 'Básico');
-    expect(basic).toBeTruthy();
-    expect(basic.monthlyTotal).toBe(2450); // 49 * 50
-    expect(basic.isEligible).toBe(false); // max 20 units
-
-    // Profesional (39/unit, 21-100 units): eligible
+    // Profesional (39/unit, 1-100 units): eligible for 50
     const pro = calcs.find((c: any) => c.planName === 'Profesional');
     expect(pro).toBeTruthy();
     expect(pro.monthlyTotal).toBe(1950); // 39 * 50

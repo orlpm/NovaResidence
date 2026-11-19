@@ -1,0 +1,27 @@
+appId: com.domuscond.mobile
+url: http://localhost:19006
+name: Admin llena un aviso con plantilla y no lo publica
+tags:
+  - critical
+  - admin
+---
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: admin@novaresidence.com
+      PASSWORD: "Pass123."
+- extendedWaitUntil:
+    visible: "Por Aprobar Hoy"
+    timeout: 60000
+- tapOn: "Avisos"
+- extendedWaitUntil:
+    visible:
+      id: "admin-announcement-title-input"
+    timeout: 20000
+- tapOn: "Seguridad en Accesos"
+- extendedWaitUntil:
+    visible: "Recordatorio: Uso de Pase QR para visitantes"
+    timeout: 15000
+- assertVisible:
+    id: "admin-publish-announcement-button"
+- assertNotVisible: "Aviso publicado y notificado a los residentes"

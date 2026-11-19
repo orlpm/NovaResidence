@@ -9,10 +9,12 @@ namespace NovaResidence.Application.Features.Notifications.Commands;
 public class CreateNotificationCommandHandler : IRequestHandler<CreateNotificationCommand, Result<Guid>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly IPushNotificationSender _push;
 
-    public CreateNotificationCommandHandler(IApplicationDbContext context)
+    public CreateNotificationCommandHandler(IApplicationDbContext context, IPushNotificationSender push)
     {
         _context = context;
+        _push = push;
     }
 
     public async ValueTask<Result<Guid>> Handle(CreateNotificationCommand request, CancellationToken cancellationToken)
@@ -33,6 +35,7 @@ public class CreateNotificationCommandHandler : IRequestHandler<CreateNotificati
 
         _context.Notifications.Add(notification);
         await _context.SaveChangesAsync(cancellationToken);
+        await _push.SendAsync([request.UserId], request.Title, request.Message, request.ActionUrl, cancellationToken);
 
         return Result.Success(notification.Id);
     }
@@ -41,10 +44,12 @@ public class CreateNotificationCommandHandler : IRequestHandler<CreateNotificati
 public class CreateBulkNotificationsCommandHandler : IRequestHandler<CreateBulkNotificationsCommand, Result<int>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly IPushNotificationSender _push;
 
-    public CreateBulkNotificationsCommandHandler(IApplicationDbContext context)
+    public CreateBulkNotificationsCommandHandler(IApplicationDbContext context, IPushNotificationSender push)
     {
         _context = context;
+        _push = push;
     }
 
     public async ValueTask<Result<int>> Handle(CreateBulkNotificationsCommand request, CancellationToken cancellationToken)
@@ -67,6 +72,7 @@ public class CreateBulkNotificationsCommandHandler : IRequestHandler<CreateBulkN
 
         _context.Notifications.AddRange(notifications);
         await _context.SaveChangesAsync(cancellationToken);
+        await _push.SendAsync(request.UserIds.ToList(), request.Title, request.Message, request.ActionUrl, cancellationToken);
 
         return Result.Success(notifications.Count);
     }

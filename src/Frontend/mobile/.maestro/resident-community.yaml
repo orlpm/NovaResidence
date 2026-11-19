@@ -1,0 +1,32 @@
+appId: com.domuscond.mobile
+url: http://localhost:19006
+name: Residente ve Comunidad completa
+tags:
+  - critical
+  - resident
+  - responsive
+---
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: resident@novaresidence.com
+      PASSWORD: "Pass123."
+- extendedWaitUntil:
+    visible: "Nueva Visita QR"
+    timeout: 60000
+- tapOn: "Comunidad"
+- extendedWaitUntil:
+    visible: "Áreas Comunes"
+    timeout: 20000
+- assertVisible: "Reportar Falla"
+- assertVisible: "Paquetes"
+- assertVisible: "Avisos y Votos"
+- assertVisible:
+    id: "community-tab-vehicles"
+- scrollUntilVisible:
+    element:
+      id: "community-reserve-button"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+- assertVisible: "Reservar esta área"

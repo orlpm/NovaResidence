@@ -7,7 +7,7 @@ import { apiClient } from '../../lib/apiClient'
 import { saveAdminRegistrationData } from '../../lib/adminOnboardingFlow'
 import { getApiErrorMessage } from '../../lib/apiErrors'
 
-type PlanId = 'basico' | 'profesional' | 'empresarial'
+type PlanId = 'profesional' | 'empresarial'
 
 interface RegistrationData {
   admin: {
@@ -41,13 +41,14 @@ const defaultRegistrationData: RegistrationData = {
     phoneNumber: '',
     role: 'admin'
   },
-  selectedPlan: 'basico'
+  selectedPlan: 'profesional'
 }
 
 export default function AdminRegistrationPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const initialPlan = (searchParams.get('plan') as PlanId | null) || 'basico'
+  const rawPlan = searchParams.get('plan')
+  const initialPlan: PlanId = rawPlan === 'empresarial' ? 'empresarial' : 'profesional'
   const skipPlanSelection = searchParams.get('skipPlan') === '1'
   const [currentStep, setCurrentStep] = useState(1)
   const [loading, setLoading] = useState(false)

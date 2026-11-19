@@ -19,6 +19,7 @@ import {
   Play,
   Square
 } from 'lucide-react'
+import { toAuthenticatedUploadUrl } from '../../lib/uploadUrl'
 import { 
   communicationsService, 
   AnnouncementType,
@@ -824,7 +825,7 @@ export default function Communications() {
                           {(announcement.attachments ?? []).length > 0 && (
                             <div className="mt-1 flex flex-wrap gap-2">
                               {announcement.attachments.map(file => (
-                                <a key={file.id} href={file.fileUrl} target="_blank" rel="noreferrer" className="text-xs text-sky-600">{file.fileName}</a>
+                                <a key={file.id} href={toAuthenticatedUploadUrl(file.fileUrl)} target="_blank" rel="noreferrer" className="text-xs text-sky-600">{file.fileName}</a>
                               ))}
                             </div>
                           )}
@@ -1535,7 +1536,7 @@ export default function Communications() {
                   {(selectedAnnouncement?.attachments ?? []).length > 0 && (
                     <div className="mt-2 space-y-1">
                       {selectedAnnouncement?.attachments.map(file => (
-                        <a key={file.id} href={file.fileUrl} target="_blank" rel="noreferrer" className="block text-sm text-sky-600">{file.fileName}</a>
+                        <a key={file.id} href={toAuthenticatedUploadUrl(file.fileUrl)} target="_blank" rel="noreferrer" className="block text-sm text-sky-600">{file.fileName}</a>
                       ))}
                     </div>
                   )}

@@ -1,0 +1,21 @@
+appId: com.domuscond.mobile
+url: http://localhost:19006
+name: Inquilino entra a su departamento
+tags:
+  - critical
+  - resident
+---
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: tenant@novaresidence.com
+      PASSWORD: "Pass123."
+- extendedWaitUntil:
+    visible: "Hola Luis · Depto A-201"
+    timeout: 60000
+- assertVisible: "Saldo pendiente"
+- tapOn: "Pagos"
+- extendedWaitUntil:
+    visible: "Depto A-201 · Cuotas y Recibos REC"
+    timeout: 20000
+- assertVisible: "Visitas QR"
