@@ -12,6 +12,13 @@ using IncidentStatus = NovaResidence.Domain.Enums.IncidentStatus;
 
 namespace NovaResidence.Application.Features.Reports.Queries;
 
+internal static class ReportPeriod
+{
+    // A date without a time means the whole day, so the end is the next midnight.
+    public static DateTime EndExclusive(DateTime endDate) =>
+        endDate.TimeOfDay == TimeSpan.Zero ? endDate.Date.AddDays(1) : endDate;
+}
+
 // ========== Helper ==========
 internal static class ReportHelpers
 {
@@ -75,16 +82,17 @@ public class GetFinancialReportQueryHandler : IRequestHandler<GetFinancialReport
 
     public async ValueTask<Result<FinancialReportDto>> Handle(GetFinancialReportQuery request, CancellationToken ct)
     {
+        var endExclusive = ReportPeriod.EndExclusive(request.EndDate);
         var charges = await _context.Charges
             .Include(c => c.Unit).ThenInclude(u => u.Building)
             .Where(c => c.CondominiumId == request.CondominiumId && !c.IsDeleted
-                && c.DueDate >= request.StartDate && c.DueDate <= request.EndDate)
+                && c.DueDate >= request.StartDate && c.DueDate < endExclusive)
             .ToListAsync(ct);
 
         var payments = await _context.Payments
             .Include(p => p.Charge)
             .Where(p => p.Charge.CondominiumId == request.CondominiumId && !p.IsDeleted
-                && p.PaymentDate >= request.StartDate && p.PaymentDate <= request.EndDate)
+                && p.PaymentDate >= request.StartDate && p.PaymentDate < endExclusive)
             .ToListAsync(ct);
 
         var chargeSnapshots = charges.Select(c => new
@@ -193,7 +201,7 @@ public class GetOperationalReportQueryHandler : IRequestHandler<GetOperationalRe
         var reservations = await _context.Reservations
             .Include(r => r.Amenity)
             .Where(r => r.Amenity!.CondominiumId == request.CondominiumId && !r.IsDeleted
-                && r.StartDateTime >= request.StartDate && r.StartDateTime <= request.EndDate)
+                && r.StartDateTime >= request.StartDate && r.StartDateTime < ReportPeriod.EndExclusive(request.EndDate))
             .ToListAsync(ct);
 
         // Building occupancy
@@ -264,8 +272,9 @@ public class GetResidentReportQueryHandler : IRequestHandler<GetResidentReportQu
         var family = residents.Count(r => r.Type == ResidentType.FamilyMember);
         var active = residents.Count(r => r.IsActive);
         var pending = residents.Count(r => !r.IsRegistered);
-        var newInPeriod = residents.Count(r => r.MoveInDate.HasValue && r.MoveInDate >= request.StartDate && r.MoveInDate <= request.EndDate);
-        var movedOut = residents.Count(r => r.MoveOutDate.HasValue && r.MoveOutDate >= request.StartDate && r.MoveOutDate <= request.EndDate);
+        var residentEnd = ReportPeriod.EndExclusive(request.EndDate);
+        var newInPeriod = residents.Count(r => r.MoveInDate.HasValue && r.MoveInDate >= request.StartDate && r.MoveInDate < residentEnd);
+        var movedOut = residents.Count(r => r.MoveOutDate.HasValue && r.MoveOutDate >= request.StartDate && r.MoveOutDate < residentEnd);
 
         // By type
         var byType = residents.GroupBy(r => r.Type)
@@ -318,7 +327,7 @@ public class GetIncidentReportQueryHandler : IRequestHandler<GetIncidentReportQu
     {
         var incidents = await _context.Incidents
             .Where(i => i.CondominiumId == request.CondominiumId
-                && i.CreatedAt >= request.StartDate && i.CreatedAt <= request.EndDate)
+                && i.CreatedAt >= request.StartDate && i.CreatedAt < ReportPeriod.EndExclusive(request.EndDate))
             .ToListAsync(ct);
 
         // Load units with buildings for building-level aggregation
@@ -390,22 +399,22 @@ public class GetCommunicationsReportQueryHandler : IRequestHandler<GetCommunicat
     {
         var announcements = await _context.Announcements
             .Where(a => a.CondominiumId == request.CondominiumId && !a.IsDeleted
-                && a.CreatedAt >= request.StartDate && a.CreatedAt <= request.EndDate)
+                && a.CreatedAt >= request.StartDate && a.CreatedAt < ReportPeriod.EndExclusive(request.EndDate))
             .ToListAsync(ct);
 
         var polls = await _context.Polls
             .Where(p => p.CondominiumId == request.CondominiumId && !p.IsDeleted
-                && p.CreatedAt >= request.StartDate && p.CreatedAt <= request.EndDate)
+                && p.CreatedAt >= request.StartDate && p.CreatedAt < ReportPeriod.EndExclusive(request.EndDate))
             .ToListAsync(ct);
 
         var meetings = await _context.Meetings
             .Where(m => m.CondominiumId == request.CondominiumId && !m.IsDeleted
-                && m.CreatedAt >= request.StartDate && m.CreatedAt <= request.EndDate)
+                && m.CreatedAt >= request.StartDate && m.CreatedAt < ReportPeriod.EndExclusive(request.EndDate))
             .ToListAsync(ct);
 
         var forumPosts = await _context.ForumPosts
             .Where(f => f.CondominiumId == request.CondominiumId && !f.IsDeleted
-                && f.CreatedAt >= request.StartDate && f.CreatedAt <= request.EndDate)
+                && f.CreatedAt >= request.StartDate && f.CreatedAt < ReportPeriod.EndExclusive(request.EndDate))
             .ToListAsync(ct);
 
         // By announcement type

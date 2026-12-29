@@ -174,3 +174,11 @@ dependencies {
         implementation jscFlavor
     }
 }
+
+// Firebase (FCM) registers the device for expo-notifications. This project keeps the
+// android folder, so EAS does not apply android.googleServicesFile from app.json.
+if (file('google-services.json').exists()) {
+    apply plugin: 'com.google.gms.google-services'
+} else {
+    logger.warn('google-services.json is missing in android/app: this build cannot register for push notifications.')
+}

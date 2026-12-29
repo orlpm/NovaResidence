@@ -309,6 +309,42 @@ public class DemoScenarioSeeder
                 externalReference: "https://example.com/pedregal-lobby"));
         }
 
+        var cleaning = await _context.Users.FirstOrDefaultAsync(user => user.Email == "cleaning@novaresidence.com", cancellationToken);
+        if (cleaning != null && !await _context.Incidents.AnyAsync(item => item.CondominiumId == condominium.Id && item.Title == "Limpieza del jardín central", cancellationToken))
+        {
+            var garden = IncidentEntity.Create(
+                condominium.Id,
+                cleaning.Id,
+                "Limpieza del jardín central",
+                "Recoger hojas y revisar los botes del jardín principal.",
+                IncidentType.CommonArea,
+                NovaResidence.Domain.Enums.IncidentPriority.Medium,
+                location: "Jardín central");
+            garden.AssignTo(cleaning.Id, DateTime.UtcNow.AddDays(1), startNow: false);
+            _context.Incidents.Add(garden);
+        }
+
+        var provider = await _context.Users.FirstOrDefaultAsync(user => user.Email == "provider@novaresidence.com", cancellationToken);
+        if (provider != null && !await _context.ProviderAppointments.AnyAsync(item => item.CondominiumId == condominium.Id && item.Title == "Poda de setos Torre A", cancellationToken))
+        {
+            _context.ProviderAppointments.Add(NovaResidence.Domain.Entities.Operations.ProviderAppointment.Create(
+                condominium.Id,
+                provider.Id,
+                "Poda de setos Torre A",
+                DateTime.UtcNow.Date.AddDays(1).AddHours(10),
+                "Llevar la poda de los setos del acceso de Torre A. Confirmar con caseta."));
+        }
+
+        var guard = await _context.Users.FirstOrDefaultAsync(user => user.Email == "security@novaresidence.com", cancellationToken);
+        if (guard != null && !await _context.SecurityRounds.AnyAsync(item => item.CondominiumId == condominium.Id && item.Area == "Perímetro y Accesos", cancellationToken))
+        {
+            _context.SecurityRounds.Add(NovaResidence.Domain.Entities.Operations.SecurityRound.Create(
+                condominium.Id,
+                guard.Id,
+                "Perímetro y Accesos",
+                "Sin novedad en puertas y luminarias."));
+        }
+
         await _context.SaveChangesAsync(cancellationToken);
     }
 

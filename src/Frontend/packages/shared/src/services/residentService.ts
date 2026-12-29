@@ -11,6 +11,7 @@ export interface ResidentDto {
   isActive: boolean
   moveInDate?: string
   moveOutDate?: string
+  paysMaintenanceFees?: boolean
 }
 
 export interface ResidentWithUnitDto extends ResidentDto {
@@ -38,6 +39,14 @@ export const residentService = {
 
   async getResidentById(id: string): Promise<ResidentDto> {
     const response = await sharedApiClient.get<{ success: boolean; data: ResidentDto }>(`/residents/${id}`)
+    return response.data.data
+  },
+
+  async sendInvitation(id: string): Promise<{ invitationUrl: string; token: string }> {
+    const response = await sharedApiClient.post<{
+      success: boolean
+      data: { invitationUrl: string; token: string }
+    }>(`/residents/${id}/invite`)
     return response.data.data
   },
 

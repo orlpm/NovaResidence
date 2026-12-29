@@ -38,6 +38,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
     public DbSet<UserPermission> UserPermissions => Set<UserPermission>();
     public DbSet<CondominiumRolePermission> CondominiumRolePermissions => Set<CondominiumRolePermission>();
+    public DbSet<PrivacyAcceptance> PrivacyAcceptances => Set<PrivacyAcceptance>();
 
     // Condominium Module
     public DbSet<Condominium> Condominiums => Set<Condominium>();
@@ -207,7 +208,14 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
             .SelectMany(e => e.DomainEvents)
             .ToList();
 
+        var queuedMessage = ChangeTracker.Entries<CommunicationOutbox>()
+            .Any(entry => entry.State is EntityState.Added or EntityState.Modified
+                && entry.Entity.Status == OutboxStatuses.Pending);
+
         var result = await base.SaveChangesAsync(cancellationToken);
+
+        if (queuedMessage)
+            Services.Whatsapp.CommunicationDispatchSignal.Notify();
 
         // Clear domain events after saving
         foreach (var entity in ChangeTracker.Entries<BaseEntity>().Select(e => e.Entity))

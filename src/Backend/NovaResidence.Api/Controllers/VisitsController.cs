@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NovaResidence.Api.Security;
 using NovaResidence.Application.Common.Interfaces;
+using NovaResidence.Domain.Constants;
 using NovaResidence.Domain.Entities.Visits;
 using NovaResidence.Domain.Enums;
 using NovaResidence.Infrastructure.Persistence;
@@ -19,17 +20,20 @@ public class VisitsController : ControllerBase
     private readonly ILogger<VisitsController> _logger;
     private readonly ITenantAccessService _tenantAccessService;
     private readonly IOperationalNotifier _notifier;
+    private readonly IPermissionService _permissionService;
 
     public VisitsController(
         ApplicationDbContext context,
         ILogger<VisitsController> logger,
         ITenantAccessService tenantAccessService,
-        IOperationalNotifier notifier)
+        IOperationalNotifier notifier,
+        IPermissionService permissionService)
     {
         _context = context;
         _logger = logger;
         _tenantAccessService = tenantAccessService;
         _notifier = notifier;
+        _permissionService = permissionService;
     }
 
     /// <summary>
@@ -365,6 +369,9 @@ public class VisitsController : ControllerBase
             if (visit == null)
                 return NotFound(ApiResponse<object>.FailureResponse("Visita no encontrada"));
 
+            if (!await CanManageVisitorsAsync(visit.CondominiumId))
+                return TenantForbidden();
+
             visit.Approve(request.ApprovedById);
             await _context.SaveChangesAsync();
 
@@ -398,6 +405,9 @@ public class VisitsController : ControllerBase
             var visit = await _context.Visits.FindAsync(id);
             if (visit == null)
                 return NotFound(ApiResponse<object>.FailureResponse("Visita no encontrada"));
+
+            if (!await CanManageVisitorsAsync(visit.CondominiumId))
+                return TenantForbidden();
 
             visit.Reject(request.RejectedById, request.Reason);
             await _context.SaveChangesAsync();
@@ -778,6 +788,14 @@ public class VisitsController : ControllerBase
 
         var description = string.Join(' ', new[] { vehicle.Brand, vehicle.Color }.Where(part => !string.IsNullOrWhiteSpace(part)));
         visit.LinkResidentVehicle(vehicle.Id, vehicle.Plate, description);
+    }
+
+    private async Task<bool> CanManageVisitorsAsync(Guid condominiumId)
+    {
+        var raw = User.FindFirst("userId")?.Value
+            ?? User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        return Guid.TryParse(raw, out var userId)
+            && await _permissionService.HasPermissionAsync(userId, PermissionCodes.SECURITY_MANAGE_VISITORS, condominiumId);
     }
 
     private IActionResult TenantForbidden()

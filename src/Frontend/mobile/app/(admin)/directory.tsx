@@ -3,6 +3,7 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
+  Share,
   StyleSheet,
   Text,
   TextInput,
@@ -13,13 +14,17 @@ import {
   condominiumService,
   ParkingSpotDto,
   parkingService,
+  PERMISSIONS,
   residentService,
   ResidentWithUnitDto,
+  toDisplayableApiError,
   VehicleDto
 } from '@novaresidence/shared'
 import { useAuthStore } from '../../src/stores/authStore'
 import {
   ActionCard,
+  BigButton,
+  BottomSheet,
   CardSkeletonList,
   CondominiumHeaderBar,
   EmptyState
@@ -33,8 +38,9 @@ export default function AdminDirectoryScreen() {
   const colors = useThemeColors()
   const styles = React.useMemo(() => createStyles(colors), [colors])
 
-  const { user, activeCondominiumId, setActiveCondominiumId, getActiveBuildingScope } =
+  const { user, activeCondominiumId, setActiveCondominiumId, getActiveBuildingScope, hasPermission } =
     useAuthStore()
+  const canInvite = hasPermission(PERMISSIONS.RESIDENTS_CREATE)
 
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
@@ -45,6 +51,17 @@ export default function AdminDirectoryScreen() {
   const [vehicles, setVehicles] = useState<VehicleDto[]>([])
   const [spots, setSpots] = useState<ParkingSpotDto[]>([])
   const buildingScope = getActiveBuildingScope()
+  const [selectedResident, setSelectedResident] = useState<ResidentWithUnitDto | null>(null)
+  const [invitationUrl, setInvitationUrl] = useState<string | null>(null)
+  const [inviteBusy, setInviteBusy] = useState(false)
+  const [inviteError, setInviteError] = useState<string | null>(null)
+
+  const residentLabel = (type: string) => {
+    if (type === 'Owner') return 'Propietario'
+    if (type === 'Tenant') return 'Inquilino'
+    if (type === 'FamilyMember') return 'Familiar'
+    return 'Autorizado'
+  }
 
   const loadDirectory = useCallback(async () => {
     if (!user?.id) {
@@ -230,12 +247,18 @@ export default function AdminDirectoryScreen() {
                 {matchedResidents.map((res) => (
                   <ActionCard
                     key={res.id}
+                    testID={`directory-resident-${res.id}`}
                     title={`${res.firstName} ${res.lastName}`}
                     subtitle={`${res.buildingName} · Depto ${res.unitNumber}`}
                     meta={`${res.email}${res.phoneNumber ? ` · Tel. ${res.phoneNumber}` : ''}`}
-                    badgeLabel={res.type === 'Owner' ? 'Propietario' : 'Inquilino'}
+                    badgeLabel={residentLabel(res.type)}
                     badgeTone={res.isActive ? 'success' : 'neutral'}
                     icon={<User size={22} color={colors.brand[600]} />}
+                    onPress={() => {
+                      setInvitationUrl(null)
+                      setInviteError(null)
+                      setSelectedResident(res)
+                    }}
                   />
                 ))}
               </View>
@@ -289,6 +312,60 @@ export default function AdminDirectoryScreen() {
           </>
         )}
       </ScrollView>
+
+      <BottomSheet
+        visible={!!selectedResident}
+        title={selectedResident ? `${selectedResident.firstName} ${selectedResident.lastName}` : 'Residente'}
+        subtitle={selectedResident ? residentLabel(selectedResident.type) : ''}
+        onClose={() => setSelectedResident(null)}
+      >
+        {selectedResident ? (
+          <View style={styles.detailBlock}>
+            <Text style={styles.detailLine}>Unidad: {selectedResident.buildingName} · Depto {selectedResident.unitNumber}</Text>
+            <Text style={styles.detailLine}>Correo: {selectedResident.email || 'Sin correo'}</Text>
+            <Text style={styles.detailLine}>Teléfono: {selectedResident.phoneNumber || 'Sin teléfono'}</Text>
+            <Text style={styles.detailLine}>
+              Mantenimiento: {
+                selectedResident.type === 'Owner' || selectedResident.paysMaintenanceFees
+                  ? 'Esta persona paga el mantenimiento'
+                  : selectedResident.type === 'Tenant'
+                    ? 'El mantenimiento queda a cargo del propietario'
+                    : 'No paga mantenimiento'
+              }
+            </Text>
+            <Text testID="directory-resident-account" style={styles.detailLine}>
+              Cuenta: {selectedResident.isRegistered ? 'Registrada' : 'Sin cuenta'} · {selectedResident.isActive ? 'Activa' : 'Inactiva'}
+            </Text>
+            {canInvite && !selectedResident.isRegistered ? (
+              <BigButton
+                testID="directory-invite-resident"
+                label={invitationUrl ? 'Compartir enlace de invitación' : 'Generar invitación'}
+                loading={inviteBusy}
+                onPress={async () => {
+                  if (invitationUrl) {
+                    await Share.share({ message: invitationUrl })
+                    return
+                  }
+                  setInviteBusy(true)
+                  setInviteError(null)
+                  try {
+                    const result = await residentService.sendInvitation(selectedResident.id)
+                    setInvitationUrl(result.invitationUrl)
+                  } catch (error) {
+                    setInviteError(toDisplayableApiError(error, 'No se pudo generar la invitación').message)
+                  } finally {
+                    setInviteBusy(false)
+                  }
+                }}
+              />
+            ) : null}
+            {invitationUrl ? (
+              <Text testID="directory-invitation-url" style={styles.detailLine}>{invitationUrl}</Text>
+            ) : null}
+            {inviteError ? <Text style={styles.detailError}>{inviteError}</Text> : null}
+          </View>
+        ) : null}
+      </BottomSheet>
     </View>
   )
 }
@@ -297,6 +374,9 @@ function createStyles(colors: AppColors) {
   return StyleSheet.create({
     fill: { flex: 1, width: '100%' },
   root: { flex: 1, width: '100%', backgroundColor: colors.surface.background },
+  detailBlock: { gap: spacing.sm, paddingBottom: spacing.lg },
+  detailLine: { color: colors.text.primary, fontSize: 15, lineHeight: 22 },
+  detailError: { color: colors.danger.solid, fontSize: 14 },
   topSearchZone: {
     backgroundColor: colors.surface.card,
     paddingHorizontal: spacing.xl,

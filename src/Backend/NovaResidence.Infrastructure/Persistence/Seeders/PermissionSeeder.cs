@@ -81,6 +81,7 @@ public class PermissionSeeder
             Permission.Create(PermissionCodes.INCIDENTS_EDIT, "Editar Incidencias", "Incidents", "Modificar incidencias reportadas"),
             Permission.Create(PermissionCodes.INCIDENTS_ASSIGN, "Asignar Incidencias", "Incidents", "Asignar incidencias a personal"),
             Permission.Create(PermissionCodes.INCIDENTS_CLOSE, "Cerrar Incidencias", "Incidents", "Cerrar incidencias resueltas"),
+            Permission.Create(PermissionCodes.INCIDENTS_STEP_BACK, "Regresar Incidencias", "Incidents", "Regresar una incidencia al estatus anterior"),
             Permission.Create(PermissionCodes.INCIDENTS_DELETE, "Eliminar Incidencias", "Incidents", "Eliminar reportes de incidencias"),
             Permission.Create(PermissionCodes.INCIDENTS_VIEW_ALL, "Ver Todas las Incidencias", "Incidents", "Ver incidencias de todo el condominio"),
 

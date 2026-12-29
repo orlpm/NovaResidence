@@ -109,9 +109,12 @@ const RegisterResident = lazy(() => import('./pages/RegisterResident'))
 // Pages - Public (lazy)
 const Home = lazy(() => import('./pages/Home'))
 const Unauthorized = lazy(() => import('./pages/Unauthorized'))
+const Privacy = lazy(() => import('./pages/Privacy'))
+const Account = lazy(() => import('./pages/Account'))
 
 // Permissions
 import { PERMISSIONS } from './config/permissions'
+import PrivacyGate from './components/privacy/PrivacyGate'
 
 function App() {
   const { isAuthenticated, user } = useAuthStore()
@@ -128,6 +131,8 @@ function App() {
       {/* Public home page */}
       <Route path="/home" element={<Home />} />
       <Route path="/alta-administrador" element={<AdminRegistrationPage />} />
+      <Route path="/privacidad" element={<Privacy />} />
+      <Route path="/cuenta" element={isAuthenticated ? <Account /> : <Navigate to="/auth/login" replace />} />
       
       {/* Unauthorized page */}
       <Route path="/unauthorized" element={<Unauthorized />} />
@@ -611,6 +616,7 @@ function App() {
       {/* Catch all */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    <PrivacyGate />
     </Suspense>
   )
 }

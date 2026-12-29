@@ -23,6 +23,12 @@ public class Resident : BaseEntity
     
     // Type of resident
     public ResidentType Type { get; private set; }
+
+    /// <summary>
+    /// Owners always carry the maintenance fee. A tenant carries it only when
+    /// the owner or the administration marked it at registration.
+    /// </summary>
+    public bool PaysMaintenanceFees { get; private set; }
     
     // Link to user account (optional - set when they register)
     public Guid? UserId { get; private set; }
@@ -60,6 +66,7 @@ public class Resident : BaseEntity
             Email = email.ToLowerInvariant(),
             PhoneNumber = phoneNumber ?? string.Empty,
             Type = type,
+            PaysMaintenanceFees = type == ResidentType.Owner,
             IsActive = true,
             IsRegistered = false,
             MoveInDate = DateTime.UtcNow
@@ -126,6 +133,13 @@ public class Resident : BaseEntity
     public void ChangeType(ResidentType newType)
     {
         Type = newType;
+        if (newType != ResidentType.Tenant)
+            PaysMaintenanceFees = newType == ResidentType.Owner;
+    }
+
+    public void SetPaysMaintenanceFees(bool pays)
+    {
+        PaysMaintenanceFees = Type == ResidentType.Owner || (Type == ResidentType.Tenant && pays);
     }
 
     /// <summary>

@@ -1,7 +1,7 @@
 import { test, expect, type APIRequestContext, type Page } from '@playwright/test'
 import { buildScenarioProfile } from './helpers/demo-data'
 import { createAdminCondominiumScenario } from './helpers/condominium'
-import { uniqueEmail } from './helpers/auth'
+import { signPrivacyNoticeIfAsked, uniqueEmail } from './helpers/auth'
 import { createResidentAccount } from './helpers/resident'
 
 const API_BASE = process.env.E2E_API_BASE || 'http://localhost:5001/api'
@@ -28,6 +28,7 @@ async function loginUI(page: Page, email: string, password: string, expectedPath
   await page.fill('input[type="password"]', password)
   await page.click('button[type="submit"]')
   await page.waitForURL(expectedPath, { timeout: 15000 })
+  await signPrivacyNoticeIfAsked(page)
 }
 
 test.describe('Incidents detail assignment UX', () => {

@@ -28,6 +28,7 @@ import {
 import { useAuthStore } from '../stores/authStore'
 import { useTheme } from '../contexts/ThemeContext'
 import { NotificationBell } from '../components/NotificationBell'
+import AccountLink from '../components/privacy/AccountLink'
 import { condominiumService } from '../lib/condominiumService'
 import { PermissionGate } from '../components/shared/PermissionGate'
 import { PERMISSIONS } from '../config/permissions'
@@ -293,6 +294,8 @@ function AdminLayout() {
                 condominiumId={selectedCondominiumId ?? undefined}
                 isAdmin={true}
               />
+
+              <AccountLink />
 
               <div className="relative">
                 <button

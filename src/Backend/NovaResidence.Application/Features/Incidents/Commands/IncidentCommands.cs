@@ -45,7 +45,8 @@ public record ResolveIncidentCommand(
     Guid IncidentId,
     Guid ResolvedById,
     string ResolutionNotes,
-    decimal? ActualCost = null
+    decimal? ActualCost = null,
+    string? EvidenceUrl = null
 ) : IRequest<Result>;
 
 // Close Incident
@@ -53,6 +54,8 @@ public record CloseIncidentCommand(Guid IncidentId) : IRequest<Result>;
 
 // Reopen Incident
 public record ReopenIncidentCommand(Guid IncidentId, string Reason) : IRequest<Result>;
+
+public record StepBackIncidentCommand(Guid IncidentId, Guid ActorId, string Reason) : IRequest<Result>;
 
 // Add Comment
 public record AddIncidentCommentCommand(

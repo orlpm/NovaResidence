@@ -83,3 +83,30 @@ export function enablePushOnThisDevice(): Promise<PushRegistrationResult> {
   if (Platform.OS === 'web') return enableWebPush()
   return enableNativePush()
 }
+
+export async function getPushPermission(): Promise<'granted' | 'denied' | 'undetermined'> {
+  if (Platform.OS === 'web') {
+    if (typeof window === 'undefined' || !('Notification' in window)) return 'denied'
+    if (Notification.permission === 'granted') return 'granted'
+    if (Notification.permission === 'denied') return 'denied'
+    return 'undetermined'
+  }
+
+  const Notifications = await import('expo-notifications')
+  const current = await Notifications.getPermissionsAsync()
+  if (current.status === 'granted') return 'granted'
+  if (current.status === 'denied') return 'denied'
+  return 'undetermined'
+}
+
+/** Asks once after sign-in on a phone. A denial leaves activation on the account screen. */
+export async function requestPushAfterSignIn(): Promise<void> {
+  if (Platform.OS === 'web') return
+  const status = await getPushPermission()
+  if (status === 'denied') return
+  try {
+    await enableNativePush()
+  } catch {
+    // The account screen keeps the same button.
+  }
+}

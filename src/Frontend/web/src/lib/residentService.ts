@@ -11,6 +11,7 @@ export interface ResidentDto {
   isActive: boolean
   moveInDate?: string
   moveOutDate?: string
+  paysMaintenanceFees?: boolean
 }
 
 export interface ResidentWithUnitDto extends ResidentDto {
@@ -28,6 +29,7 @@ export interface CreateResidentRequest {
   email: string
   phoneNumber?: string
   type?: string
+  paysMaintenanceFees?: boolean
 }
 
 export interface UpdateResidentRequest {
@@ -36,6 +38,7 @@ export interface UpdateResidentRequest {
   email?: string
   phoneNumber?: string
   type?: string
+  paysMaintenanceFees?: boolean
 }
 
 class ResidentService {

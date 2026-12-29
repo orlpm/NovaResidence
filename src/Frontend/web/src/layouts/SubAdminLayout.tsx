@@ -9,6 +9,7 @@ import {
 import { useTheme } from '../contexts/ThemeContext';
 import { useAuthStore } from '../stores/authStore';
 import { NotificationBell } from '../components/NotificationBell';
+import AccountLink from '../components/privacy/AccountLink';
 import { PermissionGate } from '../components/shared/PermissionGate';
 import { PERMISSIONS } from '../config/permissions';
 import { useBackgroundPattern } from '../components/BackgroundPattern';
@@ -171,6 +172,7 @@ export default function SubAdminLayout() {
 
             <div className="flex items-center space-x-4">
               <NotificationBell />
+              <AccountLink />
               
               <button
                 onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}

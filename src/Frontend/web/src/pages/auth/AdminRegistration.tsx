@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, CheckCircle2, Clock3, CreditCard, MailCheck, MapPinned, Sparkles } from 'lucide-react'
 import AdminRegistrationStep from '../../components/onboarding/steps/AdminRegistrationStep'
 import PlanSelectionStep from '../../components/onboarding/steps/PlanSelectionStep'
+import SimplifiedPrivacyNotice from '../../components/privacy/SimplifiedPrivacyNotice'
 import { apiClient } from '../../lib/apiClient'
 import { saveAdminRegistrationData } from '../../lib/adminOnboardingFlow'
 import { getApiErrorMessage } from '../../lib/apiErrors'
@@ -211,6 +212,10 @@ export default function AdminRegistrationPage() {
                     }}
                   />
                 )}
+
+                <div className="mt-6">
+                  <SimplifiedPrivacyNotice />
+                </div>
 
                 {loading && (
                   <p className="mt-4 text-center text-sm font-medium text-sky-700 dark:text-sky-300">

@@ -8,6 +8,7 @@ import {
 import { useTheme } from '../contexts/ThemeContext';
 import { useAuthStore } from '../stores/authStore';
 import { NotificationBell } from '../components/NotificationBell';
+import AccountLink from '../components/privacy/AccountLink';
 import { PermissionGate } from '../components/shared/PermissionGate';
 import { PERMISSIONS } from '../config/permissions';
 import { useBackgroundPattern } from '../components/BackgroundPattern';
@@ -177,6 +178,7 @@ export default function SuperAdminLayout() {
               </div>
 
               <NotificationBell condominiumId={undefined} />
+              <AccountLink superadmin />
               
               <button
                 onClick={() => setTheme(effectiveTheme === 'dark' ? 'light' : 'dark')}

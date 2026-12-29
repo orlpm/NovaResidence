@@ -92,12 +92,7 @@ public class PermissionService : IPermissionService
                 roleToCheck = userCondoRole.Role;
         }
         
-        // If no condominium-specific role, check if SuperAdmin by role string
-        if (!roleToCheck.HasValue && user.DefaultRole == "SuperAdmin")
-            roleToCheck = UserRole.SuperAdmin;
-        
-        // Default to Owner if no specific role found
-        roleToCheck ??= UserRole.Owner;
+        roleToCheck ??= MapDefaultRole(user.DefaultRole) ?? UserRole.Owner;
 
         var rolePermission = await _context.RolePermissions
             .FirstOrDefaultAsync(
@@ -258,5 +253,23 @@ public class PermissionService : IPermissionService
         }
 
         return null;
+    }
+
+    private static UserRole? MapDefaultRole(string? defaultRole)
+    {
+        return defaultRole?.Trim().ToLowerInvariant() switch
+        {
+            "superadmin" => UserRole.SuperAdmin,
+            "admin" or "condominiumadmin" => UserRole.CondominiumAdmin,
+            "subadmin" => UserRole.SubAdmin,
+            "owner" or "resident" => UserRole.Owner,
+            "tenant" => UserRole.Tenant,
+            "securityguard" or "security" => UserRole.SecurityGuard,
+            "maintenance" => UserRole.Maintenance,
+            "cleaning" => UserRole.Cleaning,
+            "serviceprovider" or "provider" => UserRole.ServiceProvider,
+            "accountant" => UserRole.Accountant,
+            _ => null
+        };
     }
 }

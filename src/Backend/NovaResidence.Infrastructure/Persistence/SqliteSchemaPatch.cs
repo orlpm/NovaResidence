@@ -169,6 +169,9 @@ public static class SqliteSchemaPatch
         await AddColumnIfMissingAsync(context, "ALTER TABLE ResidentVehicles ADD COLUMN ResidentId TEXT NULL;");
         await AddColumnIfMissingAsync(context, "ALTER TABLE Visits ADD COLUMN ResidentVehicleId TEXT NULL;");
         await AddColumnIfMissingAsync(context, "ALTER TABLE UserCondominiumRoles ADD COLUMN BuildingId TEXT NULL;");
+        await AddColumnIfMissingAsync(context, "ALTER TABLE Residents ADD COLUMN PaysMaintenanceFees INTEGER NOT NULL DEFAULT 0;");
+        await context.Database.ExecuteSqlRawAsync(
+            "UPDATE Residents SET PaysMaintenanceFees = 1 WHERE Type = 1 AND PaysMaintenanceFees = 0;");
 
         await context.Database.ExecuteSqlRawAsync("""
             CREATE TABLE IF NOT EXISTS PushDevices (
@@ -268,6 +271,27 @@ public static class SqliteSchemaPatch
                 AcceptedAt TEXT NOT NULL,
                 RevokedAt TEXT NULL
             );
+            """);
+        await context.Database.ExecuteSqlRawAsync("""
+            CREATE TABLE IF NOT EXISTS PrivacyAcceptances (
+                Id TEXT NOT NULL CONSTRAINT PK_PrivacyAcceptances PRIMARY KEY,
+                UserId TEXT NOT NULL,
+                NoticeKey TEXT NOT NULL,
+                Audience TEXT NOT NULL,
+                Version TEXT NOT NULL,
+                ContentHash TEXT NOT NULL,
+                SignerName TEXT NOT NULL,
+                UserRole TEXT NOT NULL,
+                AcceptsSecondaryPurposes INTEGER NOT NULL,
+                Channel TEXT NOT NULL,
+                IpAddress TEXT NULL,
+                UserAgent TEXT NULL,
+                AcceptedAt TEXT NOT NULL
+            );
+            """);
+        await context.Database.ExecuteSqlRawAsync("""
+            CREATE UNIQUE INDEX IF NOT EXISTS IX_PrivacyAcceptances_UserId_NoticeKey_Version
+                ON PrivacyAcceptances (UserId, NoticeKey, Version);
             """);
     }
 

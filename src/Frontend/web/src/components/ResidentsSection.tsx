@@ -38,12 +38,14 @@ export default function ResidentsSection({ unitId, unitNumber: _unitNumber, buil
     email: string
     phoneNumber: string
     type: ResidentType
+    paysMaintenanceFees: boolean
   }>({
     firstName: '',
     lastName: '',
     email: '',
     phoneNumber: '',
-    type: 'Owner'
+    type: 'Owner',
+    paysMaintenanceFees: false
   })
 
   useEffect(() => {
@@ -70,7 +72,8 @@ export default function ResidentsSection({ unitId, unitNumber: _unitNumber, buil
         lastName: formData.lastName,
         email: formData.email,
         phoneNumber: formData.phoneNumber || undefined,
-        type: formData.type
+        type: formData.type,
+        paysMaintenanceFees: formData.type === 'Tenant' && formData.paysMaintenanceFees
       })
       await loadResidents()
       setShowAddModal(false)
@@ -89,7 +92,8 @@ export default function ResidentsSection({ unitId, unitNumber: _unitNumber, buil
         lastName: formData.lastName,
         email: formData.email,
         phoneNumber: formData.phoneNumber,
-        type: formData.type
+        type: formData.type,
+        paysMaintenanceFees: formData.type === 'Tenant' && formData.paysMaintenanceFees
       })
       await loadResidents()
       setShowEditModal(false)
@@ -137,7 +141,8 @@ export default function ResidentsSection({ unitId, unitNumber: _unitNumber, buil
       lastName: resident.lastName,
       email: resident.email,
       phoneNumber: resident.phoneNumber,
-      type: resident.type as ResidentType
+      type: resident.type as ResidentType,
+      paysMaintenanceFees: resident.paysMaintenanceFees === true
     })
     setShowEditModal(true)
   }
@@ -148,7 +153,8 @@ export default function ResidentsSection({ unitId, unitNumber: _unitNumber, buil
       lastName: '',
       email: '',
       phoneNumber: '',
-      type: 'Owner'
+      type: 'Owner',
+      paysMaintenanceFees: false
     })
   }
 
@@ -336,7 +342,11 @@ export default function ResidentsSection({ unitId, unitNumber: _unitNumber, buil
                 </label>
                 <select
                   value={formData.type}
-                  onChange={(e) => setFormData({ ...formData, type: e.target.value as ResidentType })}
+                  onChange={(e) => setFormData({
+                    ...formData,
+                    type: e.target.value as ResidentType,
+                    paysMaintenanceFees: e.target.value === 'Tenant' ? formData.paysMaintenanceFees : false
+                  })}
                   className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="Owner">Propietario</option>
@@ -345,6 +355,18 @@ export default function ResidentsSection({ unitId, unitNumber: _unitNumber, buil
                   <option value="Authorized">Autorizado</option>
                 </select>
               </div>
+
+              {formData.type === 'Tenant' ? (
+                <label className="flex items-start gap-3 text-sm text-gray-700 dark:text-gray-300">
+                  <input
+                    type="checkbox"
+                    checked={formData.paysMaintenanceFees}
+                    onChange={(e) => setFormData({ ...formData, paysMaintenanceFees: e.target.checked })}
+                    className="mt-1 h-4 w-4 rounded border-gray-300 text-sky-600 focus:ring-sky-500"
+                  />
+                  <span>Este inquilino paga el mantenimiento. Si no se marca, el cargo queda a cargo del propietario.</span>
+                </label>
+              ) : null}
 
               {/* Info box */}
               <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">

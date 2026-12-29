@@ -63,12 +63,23 @@ export async function loginSuperadminAPI(request: APIRequestContext): Promise<Lo
   return loginAPI(request, SUPERADMIN_EMAIL, SUPERADMIN_PASSWORD)
 }
 
-export async function loginUI(page: Page, email: string, password: string, expectedPath: RegExp = /\/(resident|admin|superadmin|subadmin|accountant)(\/|$)/) {
+export async function loginUI(page: Page, email: string, password: string, expectedPath: RegExp = /\/(resident|admin|superadmin|subadmin|accountant)(\/|$)/, signPrivacy = true) {
   await page.goto('/auth/login')
   await page.fill('input[type="email"]', email)
   await page.fill('input[type="password"]', password)
   await page.click('button[type="submit"]')
   await page.waitForURL(expectedPath, { timeout: 15000 })
+  if (signPrivacy) await signPrivacyNoticeIfAsked(page)
+}
+
+export async function signPrivacyNoticeIfAsked(page: Page) {
+  const dialog = page.getByRole('dialog', { name: 'Aviso de privacidad' })
+  const shown = await dialog.waitFor({ state: 'visible', timeout: 4000 }).then(() => true).catch(() => false)
+  if (!shown) return
+  await dialog.getByLabel('Leí y acepto el aviso de privacidad, versión 1.0.').check()
+  await dialog.getByLabel('Firma con tu nombre completo').fill('Usuario de prueba')
+  await dialog.getByRole('button', { name: 'Firmar y continuar' }).click()
+  await expect(dialog).toHaveCount(0)
 }
 
 export async function submitLoginUI(page: Page, email: string, password: string) {

@@ -2,6 +2,7 @@ using Mediator;
 using Ardalis.Result;
 using Microsoft.EntityFrameworkCore;
 using NovaResidence.Application.Common.Interfaces;
+using NovaResidence.Domain.Constants;
 using NovaResidence.Domain.Entities.Incidents;
 using Microsoft.Extensions.Logging;
 using NovaResidence.Domain.Enums;
@@ -200,11 +201,18 @@ public class ResolveIncidentCommandHandler : IRequestHandler<ResolveIncidentComm
 
     public async ValueTask<Result> Handle(ResolveIncidentCommand request, CancellationToken cancellationToken)
     {
-        var incident = await _context.Incidents.FindAsync(new object[] { request.IncidentId }, cancellationToken);
+        var incident = await _context.Incidents
+            .Include(item => item.Attachments)
+            .FirstOrDefaultAsync(item => item.Id == request.IncidentId, cancellationToken);
         if (incident == null)
             return Result.NotFound(new string[] { "Incident not found" });
 
         incident.Resolve(request.ResolvedById, request.ResolutionNotes, request.ActualCost);
+        if (!string.IsNullOrWhiteSpace(request.EvidenceUrl))
+        {
+            var url = request.EvidenceUrl.Trim();
+            incident.AddAttachment(Path.GetFileName(url), url, "image/*", null);
+        }
         await _context.SaveChangesAsync(cancellationToken);
         await _notifier.NotifyUsersAsync(
             new[] { incident.ReportedById },
@@ -217,6 +225,56 @@ public class ResolveIncidentCommandHandler : IRequestHandler<ResolveIncidentComm
             "/resident/incidents",
             cancellationToken);
 
+        return Result.Success();
+    }
+}
+
+public class StepBackIncidentCommandHandler : IRequestHandler<StepBackIncidentCommand, Result>
+{
+    private readonly IApplicationDbContext _context;
+    private readonly IPermissionService _permissions;
+
+    public StepBackIncidentCommandHandler(IApplicationDbContext context, IPermissionService permissions)
+    {
+        _context = context;
+        _permissions = permissions;
+    }
+
+    public async ValueTask<Result> Handle(StepBackIncidentCommand request, CancellationToken cancellationToken)
+    {
+        var incident = await _context.Incidents
+            .Include(item => item.Comments)
+            .FirstOrDefaultAsync(item => item.Id == request.IncidentId, cancellationToken);
+        if (incident == null)
+            return Result.NotFound(new string[] { "Incident not found" });
+
+        if (!await _permissions.HasPermissionAsync(
+                request.ActorId,
+                PermissionCodes.INCIDENTS_STEP_BACK,
+                incident.CondominiumId,
+                cancellationToken))
+            return Result.Forbidden();
+
+        var existingCommentIds = incident.Comments.Select(comment => comment.Id).ToHashSet();
+        try
+        {
+            incident.StepBack(request.ActorId, request.Reason);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Result.Error(new Ardalis.Result.ErrorList(new[] { ex.Message }, null));
+        }
+
+        if (_context is DbContext database)
+        {
+            foreach (var comment in incident.Comments)
+            {
+                if (!existingCommentIds.Contains(comment.Id))
+                    database.Entry(comment).State = EntityState.Added;
+            }
+        }
+
+        await _context.SaveChangesAsync(cancellationToken);
         return Result.Success();
     }
 }

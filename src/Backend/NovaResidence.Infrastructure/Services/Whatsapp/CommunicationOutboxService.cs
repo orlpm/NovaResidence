@@ -413,6 +413,7 @@ public class CommunicationOutboxService : ICommunicationOutboxService
             await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
             var result = await action();
             await transaction.CommitAsync(cancellationToken);
+            CommunicationDispatchSignal.Notify();
             return result;
         });
     }

@@ -165,11 +165,11 @@ using (var scope = app.Services.CreateScope())
     var procedureTemplateSeeder = new NovaResidence.Infrastructure.Persistence.Seeders.ProcedureTemplateSeeder(dbContext);
     await procedureTemplateSeeder.SeedAsync();
 
+    var passwordHasher = scope.ServiceProvider.GetRequiredService<NovaResidence.Application.Common.Interfaces.IPasswordHasher>();
+    var demoLogger = scope.ServiceProvider.GetRequiredService<ILogger<NovaResidence.Infrastructure.Persistence.Seeders.DemoScenarioSeeder>>();
+    var demoSeeder = new NovaResidence.Infrastructure.Persistence.Seeders.DemoScenarioSeeder(context, passwordHasher, demoLogger);
     if (app.Environment.IsDevelopment() || builder.Configuration.GetValue<bool>("Demo:SeedOnStartup"))
     {
-        var passwordHasher = scope.ServiceProvider.GetRequiredService<NovaResidence.Application.Common.Interfaces.IPasswordHasher>();
-        var demoLogger = scope.ServiceProvider.GetRequiredService<ILogger<NovaResidence.Infrastructure.Persistence.Seeders.DemoScenarioSeeder>>();
-        var demoSeeder = new NovaResidence.Infrastructure.Persistence.Seeders.DemoScenarioSeeder(context, passwordHasher, demoLogger);
         await demoSeeder.SeedAsync();
         await demoSeeder.EnsureShowcaseAsync();
     }

@@ -20,6 +20,8 @@ public class SubscriptionValidationMiddleware
     private static readonly string[] ExemptPaths = new[]
     {
         "/api/auth",
+        "/api/privacy",
+        "/api/account",
         "/api/subscriptions",
         "/api/subscription-plans",
         "/api/condominiums",

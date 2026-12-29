@@ -217,7 +217,8 @@ class CondominiumService {
         firstName: resident.firstName,
         lastName: resident.lastName,
         email: resident.email,
-        type: resident.isOwner ? 'Owner' : 'Tenant'
+        type: resident.isOwner ? 'Owner' : 'Tenant',
+        paysMaintenanceFees: false
       })
       await residentService.sendInvitation(created.id)
     }

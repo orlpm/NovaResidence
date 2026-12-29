@@ -16,7 +16,6 @@ import {
   Camera,
   Image as ImageIcon,
   Receipt,
-  CheckCircle2,
   Clock
 } from 'lucide-react-native'
 import {
@@ -43,6 +42,7 @@ import {
 import { resolveMediaUrl } from '../../src/config/env'
 import { radius, spacing, useThemeColors, type AppColors } from '../../src/theme/tokens'
 import { haptics } from '../../src/lib/haptics'
+import { chargesVisibleToResident, payableCharges } from '../../src/lib/residentCharges'
 
 export default function ResidentPaymentsScreen() {
   const colors = useThemeColors()
@@ -58,6 +58,7 @@ export default function ResidentPaymentsScreen() {
 
   // Payment sheet state
   const [selectedCharge, setSelectedCharge] = useState<ChargeListDto | null>(null)
+  const [payAll, setPayAll] = useState(false)
   const [paymentAmount, setPaymentAmount] = useState('')
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(PaymentMethod.BankTransfer)
   const [referenceNumber, setReferenceNumber] = useState('')
@@ -82,7 +83,7 @@ export default function ResidentPaymentsScreen() {
       if (resident?.unitId) {
         setUnitNumber(resident.unitNumber || '')
         const list = await billingService.getUnitCharges(resident.unitId)
-        setCharges(list || [])
+        setCharges(chargesVisibleToResident(list || [], resident))
       }
     } finally {
       setLoading(false)
@@ -94,14 +95,26 @@ export default function ResidentPaymentsScreen() {
     loadCharges()
   }, [loadCharges])
 
-  const openPaymentSheet = (charge: ChargeListDto) => {
-    setSelectedCharge(charge)
-    setPaymentAmount(charge.balance.toFixed(2))
+  const resetPaymentForm = (amount: string) => {
+    setPaymentAmount(amount)
     setPaymentMethod(PaymentMethod.BankTransfer)
     setReferenceNumber('')
     setNotes('')
     setProofAsset(null)
     setErrorMessage(null)
+  }
+
+  const openPaymentSheet = (charge: ChargeListDto) => {
+    setPayAll(false)
+    setSelectedCharge(charge)
+    resetPaymentForm(charge.balance.toFixed(2))
+  }
+
+  const openPayAllSheet = () => {
+    const total = payableCharges(charges).reduce((sum, charge) => sum + charge.balance, 0)
+    setSelectedCharge(null)
+    setPayAll(true)
+    resetPaymentForm(total.toFixed(2))
   }
 
   const pickProofImage = async (fromCamera: boolean) => {
@@ -136,14 +149,15 @@ export default function ResidentPaymentsScreen() {
   }
 
   const handleConfirmPayment = async () => {
-    if (!selectedCharge) return
+    const targets = payAll ? payableCharges(charges) : selectedCharge ? [selectedCharge] : []
+    if (targets.length === 0) return
 
     const amount = parseFloat(paymentAmount)
-    if (isNaN(amount) || amount <= 0) {
+    if (!payAll && (isNaN(amount) || amount <= 0)) {
       setErrorMessage('Ingresa un monto válido.')
       return
     }
-    if (amount > selectedCharge.balance + 0.01) {
+    if (!payAll && selectedCharge && amount > selectedCharge.balance + 0.01) {
       setErrorMessage('El monto no puede superar el saldo pendiente.')
       return
     }
@@ -165,22 +179,35 @@ export default function ResidentPaymentsScreen() {
         }
       }
 
-      await billingService.recordPayment({
-        chargeId: selectedCharge.id,
-        amount,
-        paymentMethod,
-        paymentDate: new Date().toISOString(),
-        referenceNumber: referenceNumber.trim() || null,
-        notes: notes.trim() || null,
-        proofImageUrl: proofImageUrl || null
-      })
+      if (payAll) {
+        await billingService.recordPaymentsBatch({
+          payments: targets.map((charge) => ({ chargeId: charge.id, amount: charge.balance })),
+          paymentMethod,
+          paymentDate: new Date().toISOString(),
+          referenceNumber: referenceNumber.trim() || null,
+          notes: notes.trim() || 'Pago del saldo completo',
+          proofImageUrl: proofImageUrl || null
+        })
+      } else {
+        await billingService.recordPayment({
+          chargeId: targets[0].id,
+          amount,
+          paymentMethod,
+          paymentDate: new Date().toISOString(),
+          referenceNumber: referenceNumber.trim() || null,
+          notes: notes.trim() || null,
+          proofImageUrl: proofImageUrl || null
+        })
+      }
 
       haptics.success()
       setSelectedCharge(null)
+      setPayAll(false)
       await loadCharges()
     } catch (err) {
       const apiErr = toDisplayableApiError(err, 'No se pudo registrar el pago.')
       setErrorMessage(apiErr.message)
+      await loadCharges()
     } finally {
       setSubmitting(false)
     }
@@ -196,6 +223,22 @@ export default function ResidentPaymentsScreen() {
     if (filterStatus === 'paid') return c.status === ChargeStatus.Paid || c.balance <= 0
     return true
   })
+  const pendingCharges = payableCharges(charges)
+  const emptyCopy =
+    filterStatus === 'paid'
+      ? {
+          title: 'Aún no hay pagos con recibo',
+          description: 'Cuando registres un pago, el folio REC aparecerá en esta lista.'
+        }
+      : filterStatus === 'pending'
+        ? {
+            title: 'No tienes pagos pendientes',
+            description: 'Los cargos por cubrir se muestran en esta lista.'
+          }
+        : {
+            title: 'No hay cargos en tu estado de cuenta',
+            description: 'Cuando administración registre un cargo, lo verás aquí.'
+          }
 
   return (
     <View style={styles.root}>
@@ -243,6 +286,15 @@ export default function ResidentPaymentsScreen() {
           </View>
         </View>
 
+        {pendingCharges.length > 0 ? (
+          <BigButton
+            testID="pay-all-charges-button"
+            label={`Pagar todo · $${pendingCharges.reduce((sum, charge) => sum + charge.balance, 0).toFixed(2)}`}
+            onPress={openPayAllSheet}
+            icon={<CreditCard size={18} color="#ffffff" />}
+          />
+        ) : null}
+
         {/* FILTER CHIPS */}
         <View style={styles.chipsRow}>
           {[
@@ -269,9 +321,9 @@ export default function ResidentPaymentsScreen() {
           <CardSkeletonList count={3} />
         ) : filteredCharges.length === 0 ? (
           <EmptyState
-            icon={<CheckCircle2 size={34} color={colors.success.solid} />}
-            title="Todo en orden, no tienes pagos pendientes"
-            description="Tu estado de cuenta está al día en esta categoría."
+            icon={<Receipt size={34} color={colors.text.secondary} />}
+            title={emptyCopy.title}
+            description={emptyCopy.description}
           />
         ) : (
           filteredCharges.map((charge) => {
@@ -347,10 +399,19 @@ export default function ResidentPaymentsScreen() {
 
       {/* REGISTRAR PAGO Y SUBIR COMPROBANTE SHEET */}
       <BottomSheet
-        visible={!!selectedCharge}
-        title="Registrar Pago"
-        subtitle={selectedCharge ? `${selectedCharge.concept} · Saldo $${selectedCharge.balance.toFixed(2)}` : ''}
-        onClose={() => setSelectedCharge(null)}
+        visible={payAll || !!selectedCharge}
+        title={payAll ? 'Pagar todo' : 'Registrar Pago'}
+        subtitle={
+          payAll
+            ? `${pendingCharges.length} cargo(s) · primero los vencidos`
+            : selectedCharge
+              ? `${selectedCharge.concept} · Saldo $${selectedCharge.balance.toFixed(2)}`
+              : ''
+        }
+        onClose={() => {
+          setSelectedCharge(null)
+          setPayAll(false)
+        }}
       >
         {errorMessage ? (
           <View style={styles.errorBanner}>
@@ -361,23 +422,29 @@ export default function ResidentPaymentsScreen() {
         <View style={styles.fieldGroup}>
           <View style={styles.labelRow}>
             <Text style={styles.label}>Monto a pagar ($ MXN)</Text>
-            {selectedCharge ? (
+            {selectedCharge && !payAll ? (
               <Pressable
                 onPress={() => setPaymentAmount(selectedCharge.balance.toFixed(2))}
               >
-                <Text style={styles.quickFillText}>Pagar saldo total</Text>
+                <Text style={styles.quickFillText}>Pagar saldo de este cargo</Text>
               </Pressable>
             ) : null}
           </View>
-          <TextInput
-            testID="payment-amount-input"
-            value={paymentAmount}
-            onChangeText={setPaymentAmount}
-            keyboardType="decimal-pad"
-            placeholder="0.00"
-            placeholderTextColor={colors.text.muted}
-            style={styles.input}
-          />
+          {payAll ? (
+            <Text style={styles.input}>
+              ${pendingCharges.reduce((sum, charge) => sum + charge.balance, 0).toFixed(2)} · un comprobante para cada cargo pendiente
+            </Text>
+          ) : (
+            <TextInput
+              testID="payment-amount-input"
+              value={paymentAmount}
+              onChangeText={setPaymentAmount}
+              keyboardType="decimal-pad"
+              placeholder="0.00"
+              placeholderTextColor={colors.text.muted}
+              style={styles.input}
+            />
+          )}
         </View>
 
         <View style={styles.fieldGroup}>

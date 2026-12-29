@@ -3,7 +3,7 @@ import { Platform } from 'react-native'
 export type ApiEnvironment = 'local' | 'azure'
 
 export const API_URLS = {
-  azure: 'https://novaresidence-api.azurewebsites.net/api',
+  azure: 'https://domuscond.com/api',
   localDefault: 'http://localhost:5001/api',
   localAndroidEmulator: 'http://10.0.2.2:5001/api'
 } as const

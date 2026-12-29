@@ -209,6 +209,11 @@ function Login() {
             Regístrate aquí
           </Link>
         </p>
+        <p className="mt-4 text-xs text-gray-500 dark:text-gray-400">
+          <Link to="/privacidad" className="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
+            Aviso de privacidad
+          </Link>
+        </p>
       </div>
     </div>
   )

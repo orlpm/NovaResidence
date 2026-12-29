@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuthStore } from '../../stores/authStore';
 import { residentService } from '../../lib/residentService';
-import { billingService, ChargeStatus, PaymentMethod, paymentMethodNames, type ChargePaymentDto } from '../../lib/billingService';
+import { billingService, ChargeStatus, FeeType, PaymentMethod, paymentMethodNames, type ChargePaymentDto } from '../../lib/billingService';
 import { CreditCardIcon, ExclamationTriangleIcon, ClockIcon, BanknotesIcon, XMarkIcon, ArrowUpTrayIcon, DocumentIcon, ShieldCheckIcon, EyeIcon } from '@heroicons/react/24/outline';
 import toast from 'react-hot-toast';
 import { toAuthenticatedUploadUrl } from '../../lib/uploadUrl';
@@ -9,6 +9,7 @@ import { toAuthenticatedUploadUrl } from '../../lib/uploadUrl';
 interface Charge {
   id: string;
   concept: string;
+  feeType: FeeType;
   feeTypeName: string;
   amount: number;
   paidAmount: number;
@@ -50,9 +51,13 @@ function Payments() {
       // Obtener información del residente para conseguir la unidad
       const residentInfo = await residentService.getResidentInfo(user.id);
       if (residentInfo && residentInfo.unitId) {
-        // Obtener cargos de la unidad
         const charges = await billingService.getUnitCharges(residentInfo.unitId);
-        setCharges(charges as unknown as Charge[]);
+        const paysMaintenance = residentInfo.type === 'Owner'
+          || (residentInfo.type === 'Tenant' && residentInfo.paysMaintenanceFees === true);
+        const visible = paysMaintenance
+          ? charges
+          : charges.filter((charge) => charge.feeType !== FeeType.MonthlyMaintenance && charge.feeType !== FeeType.LateFee);
+        setCharges(visible as unknown as Charge[]);
       }
     } catch (error: any) {
       console.error('Error loading charges:', error);

@@ -157,7 +157,7 @@ export default function MaintenanceIncidents() {
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                  {(incident.status === IncidentStatus.Open || incident.status === IncidentStatus.Reopened) && (
+                  {incident.status === IncidentStatus.Open && (
                     <button
                       onClick={() => runTransition(incident.id, () => incidentService.acknowledge(incident.id), 'Incidencia recibida')}
                       disabled={processingId === incident.id}

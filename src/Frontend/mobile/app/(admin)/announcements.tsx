@@ -76,6 +76,7 @@ export default function AdminAnnouncementsScreen() {
   const [type, setType] = useState<AnnouncementType>(AnnouncementType.Notice)
   const [submitting, setSubmitting] = useState(false)
   const [feedback, setFeedback] = useState<string | null>(null)
+  const [formOpen, setFormOpen] = useState(false)
 
   const showToast = (msg: string) => {
     setFeedback(msg)
@@ -139,6 +140,7 @@ export default function AdminAnnouncementsScreen() {
       await haptics.success()
       setTitle('')
       setContent('')
+      setFormOpen(false)
       showToast(
         canPublish
           ? 'Aviso publicado y notificado a los residentes'
@@ -187,6 +189,17 @@ export default function AdminAnnouncementsScreen() {
       >
         {canCreate ? (
           <View style={styles.formCard}>
+            <Pressable
+              testID="toggle-announcement-form"
+              accessibilityRole="button"
+              onPress={() => setFormOpen((open) => !open)}
+              style={styles.formToggle}
+            >
+              <Text style={styles.cardHeader}>{formOpen ? 'Ocultar formulario' : 'Redactar aviso'}</Text>
+              <Text style={styles.templateChipText}>{formOpen ? 'Colapsar' : 'Expandir'}</Text>
+            </Pressable>
+            {formOpen ? (
+              <>
             <Text style={styles.cardHeader}>Plantillas de 1 Toque</Text>
             <ScrollView
               horizontal
@@ -268,6 +281,8 @@ export default function AdminAnnouncementsScreen() {
               icon={<Send size={18} color="#ffffff" />}
               onPress={handlePublishQuickAnnouncement}
             />
+              </>
+            ) : null}
           </View>
         ) : null}
 
@@ -315,6 +330,12 @@ function createStyles(colors: AppColors) {
   },
   toastText: { color: '#ffffff', fontSize: 14, fontWeight: '800', flex: 1 },
   content: { padding: spacing.xl, paddingBottom: 120, gap: spacing.md },
+  formToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 48
+  },
   formCard: {
     backgroundColor: colors.surface.card,
     borderRadius: radius.xl,

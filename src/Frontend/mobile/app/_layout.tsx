@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { Stack, useRouter, useSegments } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
@@ -7,7 +7,9 @@ import { StyleSheet, View } from 'react-native'
 import { useAuthStore } from '../src/stores/authStore'
 import { ColdStartBanner } from '../src/components/ui'
 import { getHomeRouteForRole } from '../src/lib/roleRouting'
+import { requestPushAfterSignIn } from '../src/lib/pushRegistration'
 import { ThemeProvider, useTheme, useThemeColors, type AppColors } from '../src/theme/tokens'
+import { PrivacyGate } from '../src/components/privacy/PrivacyGate'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -37,10 +39,19 @@ function RootNavigator() {
   const router = useRouter()
   const segments = useSegments()
   const { isHydrated, isAuthenticated, user, isSubscriptionExpired, hydrate } = useAuthStore()
+  const askedForPush = useRef(false)
 
   useEffect(() => {
     hydrate()
   }, [hydrate])
+
+  useEffect(() => {
+    if (!isHydrated || !isAuthenticated || !user || askedForPush.current) return
+    const firstSegment = segments[0]
+    if (!firstSegment || firstSegment === '(auth)' || firstSegment === 'subscription-expired') return
+    askedForPush.current = true
+    void requestPushAfterSignIn()
+  }, [isHydrated, isAuthenticated, user, segments])
 
   useEffect(() => {
     if (!isHydrated) return
@@ -68,6 +79,7 @@ function RootNavigator() {
     <SafeAreaView testID={`app-root-${mode}`} style={styles.safeArea} edges={['top']}>
       <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
       <ColdStartBanner />
+      <PrivacyGate />
       <View style={styles.container}>
         <Stack
           screenOptions={{

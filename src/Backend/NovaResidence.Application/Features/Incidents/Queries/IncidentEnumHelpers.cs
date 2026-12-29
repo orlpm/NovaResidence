@@ -15,6 +15,9 @@ public static class IncidentEnumHelpers
         { IncidentType.Plumbing, "Plomería" },
         { IncidentType.Electrical, "Eléctrico" },
         { IncidentType.Elevator, "Elevador" },
+        { IncidentType.HVAC, "Clima" },
+        { IncidentType.Structural, "Estructural" },
+        { IncidentType.Pest, "Plagas" },
         { IncidentType.Other, "Otro" }
     };
 

@@ -26,6 +26,9 @@ tags:
     timeout: 15000
     visibilityPercentage: 50
 - tapOn:
+    id: "round-notes-input"
+- inputText: "Sin novedad en puertas y luminarias."
+- tapOn:
     id: "submit-security-round-button"
 - extendedWaitUntil:
     visible: "Ronda registrada: Perímetro y Accesos"

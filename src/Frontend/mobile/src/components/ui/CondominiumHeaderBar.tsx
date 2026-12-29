@@ -20,9 +20,10 @@ export function CondominiumHeaderBar({ title, subtitle, dark = false }: Condomin
   const compact = width < 420
 
   const router = useRouter()
-  const { condominiums, activeCondominiumId, setActiveCondominiumId, logout, residentInfo } =
+  const { user, condominiums, activeCondominiumId, setActiveCondominiumId, logout, residentInfo } =
     useAuthStore()
   const [sheetOpen, setSheetOpen] = useState(false)
+  const canSwitchCondo = user?.role === 'admin' || user?.role === 'subadmin'
 
   const activeCondo =
     condominiums.find((c) => c.id === activeCondominiumId) || condominiums[0] || null
@@ -44,10 +45,11 @@ export function CondominiumHeaderBar({ title, subtitle, dark = false }: Condomin
     <View style={[styles.container, dark && styles.containerDark]}>
       <View style={styles.leftCol}>
         <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Cambiar condominio"
+          accessibilityRole={canSwitchCondo ? 'button' : 'text'}
+          accessibilityLabel={canSwitchCondo ? 'Cambiar condominio' : condoLabel}
+          disabled={!canSwitchCondo}
           onPress={() => {
-            if (condominiums.length > 0) setSheetOpen(true)
+            if (canSwitchCondo && condominiums.length > 0) setSheetOpen(true)
           }}
           style={[styles.condoPill, dark && styles.condoPillDark]}
         >
@@ -58,7 +60,7 @@ export function CondominiumHeaderBar({ title, subtitle, dark = false }: Condomin
           >
             {condoLabel}
           </Text>
-          {condominiums.length > 1 ? (
+          {canSwitchCondo && condominiums.length > 1 ? (
             <ChevronDown size={14} color={dark ? '#94a3b8' : colors.text.secondary} />
           ) : null}
         </Pressable>
@@ -98,7 +100,7 @@ export function CondominiumHeaderBar({ title, subtitle, dark = false }: Condomin
       </View>
 
       <BottomSheet
-        visible={sheetOpen}
+        visible={canSwitchCondo && sheetOpen}
         title="Seleccionar condominio"
         subtitle="Elige el condominio sobre el que deseas operar"
         onClose={() => setSheetOpen(false)}

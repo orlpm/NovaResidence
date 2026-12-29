@@ -25,6 +25,7 @@ import {
 import { useAuthStore } from '../stores/authStore'
 import { useTheme } from '../contexts/ThemeContext'
 import { NotificationBell } from '../components/NotificationBell'
+import AccountLink from '../components/privacy/AccountLink'
 import { residentService } from '../lib/residentService'
 import { condominiumService } from '../lib/condominiumService'
 import { useBackgroundPattern } from '../components/BackgroundPattern'
@@ -248,6 +249,8 @@ function ResidentLayout() {
                   <Moon className="h-5 w-5" />
                 )}
               </button>
+
+              <AccountLink />
 
               {selectedCondominiumId && (
                 <NotificationBell 

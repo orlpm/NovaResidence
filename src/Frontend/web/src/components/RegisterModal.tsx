@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Mail, Lock, User, Phone, AlertCircle, CheckCircle, Eye, EyeOff } from 'lucide-react'
 import Modal from './Modal'
+import SimplifiedPrivacyNotice from './privacy/SimplifiedPrivacyNotice'
 import { authService } from '../lib/authService'
 import { getApiErrorMessage } from '../lib/apiErrors'
 
@@ -243,6 +244,8 @@ export default function RegisterModal({ isOpen, onClose, onSwitchToLogin }: Regi
               </button>
             </div>
           </div>
+
+          <SimplifiedPrivacyNotice />
 
           <button
             type="submit"

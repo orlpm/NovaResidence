@@ -410,7 +410,7 @@ export default function Incidents() {
       case IncidentStatus.InProgress: return 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300'
       case IncidentStatus.Resolved: return 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300'
       case IncidentStatus.Closed: return 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300'
-      case IncidentStatus.Reopened: return 'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300'
+      case IncidentStatus.Cancelled: return 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300'
       default: return 'bg-gray-100 text-gray-700'
     }
   }
@@ -547,7 +547,7 @@ export default function Incidents() {
                       >
                             <button onClick={() => { loadIncidentDetail(incident.id, incident); setOpenDropdown(null); }} className="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2"><Eye className="w-4 h-4" /> Ver Detalle</button>
                             {incident.status === IncidentStatus.Open && <button onClick={() => handleAcknowledge(incident)} className="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2"><CheckCircle className="w-4 h-4" /> Recibir</button>}
-                            {(incident.status === IncidentStatus.Open || incident.status === IncidentStatus.Acknowledged || incident.status === IncidentStatus.InProgress || incident.status === IncidentStatus.Reopened) && (
+                            {(incident.status === IncidentStatus.Open || incident.status === IncidentStatus.Acknowledged || incident.status === IncidentStatus.InProgress ) && (
                               <button onClick={() => openAssignModal(incident)} className="w-full px-4 py-2 text-left text-sm text-indigo-600 dark:text-indigo-400 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2"><User className="w-4 h-4" /> Asignar personal</button>
                             )}
                             {incident.status === IncidentStatus.Acknowledged && <button onClick={() => handleStartProgress(incident)} className="w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2"><Play className="w-4 h-4" /> Iniciar Progreso</button>}
@@ -790,7 +790,7 @@ export default function Incidents() {
                 <div><p className="text-sm text-gray-500 dark:text-gray-400">Fecha de creación</p><p className="text-gray-900 dark:text-white">{new Date(incidentDetail.createdAt).toLocaleString()}</p></div>
               </div>
 
-                {(incidentDetail.status === IncidentStatus.Open || incidentDetail.status === IncidentStatus.Acknowledged || incidentDetail.status === IncidentStatus.InProgress || incidentDetail.status === IncidentStatus.Reopened) && (
+                {(incidentDetail.status === IncidentStatus.Open || incidentDetail.status === IncidentStatus.Acknowledged || incidentDetail.status === IncidentStatus.InProgress ) && (
                   <div className="p-4 rounded-lg border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-900/20">
                     <p className="text-sm font-medium text-indigo-700 dark:text-indigo-300 mb-2">Asignar personal operativo</p>
                     <div className="flex flex-col sm:flex-row gap-2">

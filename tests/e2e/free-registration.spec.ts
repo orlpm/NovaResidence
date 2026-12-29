@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { buildScenarioProfile } from './helpers/demo-data'
-import { uniqueEmail } from './helpers/auth'
+import { signPrivacyNoticeIfAsked, uniqueEmail } from './helpers/auth'
 import { seedEmailConfirmationToken, waitForUserIdByEmail } from './helpers/sql'
 
 test.describe('Dedicated admin registration flow', () => {
@@ -55,6 +55,7 @@ test.describe('Dedicated admin registration flow', () => {
     await page.getByRole('button', { name: 'Iniciar Sesión' }).click()
 
     await page.waitForURL(/\/admin\/onboarding$/, { timeout: 15000 })
+    await signPrivacyNoticeIfAsked(page)
     await expect(page.getByRole('heading', { name: 'Configuración del Condominio' })).toBeVisible()
     await expect(page.getByText('Alta incompleta')).toBeVisible()
 

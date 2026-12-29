@@ -68,6 +68,7 @@ public class IncidentCommentConfiguration : IEntityTypeConfiguration<IncidentCom
         builder.ToTable("IncidentComments");
 
         builder.HasKey(ic => ic.Id);
+        builder.Property(ic => ic.Id).ValueGeneratedNever();
 
         builder.Property(ic => ic.Content)
             .HasMaxLength(2000)
@@ -85,6 +86,7 @@ public class IncidentAttachmentConfiguration : IEntityTypeConfiguration<Incident
         builder.ToTable("IncidentAttachments");
 
         builder.HasKey(ia => ia.Id);
+        builder.Property(ia => ia.Id).ValueGeneratedNever();
 
         builder.Property(ia => ia.FileName)
             .HasMaxLength(255)

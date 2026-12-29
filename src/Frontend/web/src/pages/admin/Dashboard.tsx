@@ -10,6 +10,7 @@ import { subscriptionService, type SubscriptionDetail } from '../../lib/subscrip
 import { useAuthStore } from '../../stores/authStore'
 import { getAdminRegistrationData, markAdminOnboardingCompleted } from '../../lib/adminOnboardingFlow'
 import { getApiErrorMessage } from '../../lib/apiErrors'
+import { parseApiDate } from '../../lib/notificationsService'
 
 function sameUserId(left?: string, right?: string) {
   if (!left || !right) {
@@ -136,7 +137,7 @@ function AdminDashboard() {
         type: activity.type as RecentActivity['type'],
         title: activity.title,
         description: activity.description,
-        timestamp: new Date(activity.timestamp),
+        timestamp: parseApiDate(activity.timestamp),
         status: activity.status as RecentActivity['status']
       }))
       setRecentActivities(activities)

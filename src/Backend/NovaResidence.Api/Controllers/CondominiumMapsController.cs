@@ -131,7 +131,7 @@ public class CondominiumMapsController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "admin,superadmin")]
+    [Authorize(Roles = "admin,subadmin,superadmin")]
     public async Task<IActionResult> Create([FromBody] CreateCondominiumMapRequest request)
     {
         try
@@ -157,7 +157,7 @@ public class CondominiumMapsController : ControllerBase
     }
 
     [HttpPost("upload-background")]
-    [Authorize(Roles = "admin,superadmin")]
+    [Authorize(Roles = "admin,subadmin,superadmin")]
     public async Task<ActionResult<string>> UploadBackgroundImage(IFormFile file)
     {
         if (file == null || file.Length == 0)
@@ -252,7 +252,7 @@ public class CondominiumMapsController : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
-    [Authorize(Roles = "admin,superadmin")]
+    [Authorize(Roles = "admin,subadmin,superadmin")]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateCondominiumMapRequest request)
     {
         try
@@ -283,7 +283,7 @@ public class CondominiumMapsController : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
-    [Authorize(Roles = "admin,superadmin")]
+    [Authorize(Roles = "admin,subadmin,superadmin")]
     public async Task<IActionResult> Delete(Guid id)
     {
         try
@@ -307,7 +307,7 @@ public class CondominiumMapsController : ControllerBase
     }
 
     [HttpPost("{mapId:guid}/markers")]
-    [Authorize(Roles = "admin,superadmin")]
+    [Authorize(Roles = "admin,subadmin,superadmin")]
     public async Task<IActionResult> CreateMarker(Guid mapId, [FromBody] CreateCondominiumMapMarkerRequest request)
     {
         try
@@ -347,7 +347,7 @@ public class CondominiumMapsController : ControllerBase
     }
 
     [HttpPut("markers/{markerId:guid}")]
-    [Authorize(Roles = "admin,superadmin")]
+    [Authorize(Roles = "admin,subadmin,superadmin")]
     public async Task<IActionResult> UpdateMarker(Guid markerId, [FromBody] UpdateCondominiumMapMarkerRequest request)
     {
         try
@@ -386,7 +386,7 @@ public class CondominiumMapsController : ControllerBase
     }
 
     [HttpDelete("markers/{markerId:guid}")]
-    [Authorize(Roles = "admin,superadmin")]
+    [Authorize(Roles = "admin,subadmin,superadmin")]
     public async Task<IActionResult> DeleteMarker(Guid markerId)
     {
         try

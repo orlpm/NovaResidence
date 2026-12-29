@@ -491,7 +491,8 @@ function AddResidentModal({ condominiumId, onClose, onSuccess }: AddResidentModa
     lastName: '',
     email: '',
     phoneNumber: '',
-    type: 'Owner' as ResidentType
+    type: 'Owner' as ResidentType,
+    paysMaintenanceFees: false
   })
 
   useEffect(() => {
@@ -538,7 +539,8 @@ function AddResidentModal({ condominiumId, onClose, onSuccess }: AddResidentModa
         lastName: formData.lastName,
         email: formData.email,
         phoneNumber: formData.phoneNumber || undefined,
-        type: formData.type
+        type: formData.type,
+        paysMaintenanceFees: formData.type === 'Tenant' && formData.paysMaintenanceFees
       })
       onSuccess()
     } catch (err) {
@@ -666,7 +668,11 @@ function AddResidentModal({ condominiumId, onClose, onSuccess }: AddResidentModa
             <select
               required
               value={formData.type}
-              onChange={(e) => setFormData({ ...formData, type: e.target.value as ResidentType })}
+              onChange={(e) => setFormData({
+                ...formData,
+                type: e.target.value as ResidentType,
+                paysMaintenanceFees: e.target.value === 'Tenant' ? formData.paysMaintenanceFees : false
+              })}
               className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-sky-500 focus:border-transparent"
             >
               {Object.entries(TYPE_LABELS).map(([key, label]) => (
@@ -674,6 +680,18 @@ function AddResidentModal({ condominiumId, onClose, onSuccess }: AddResidentModa
               ))}
             </select>
           </div>
+
+          {formData.type === 'Tenant' ? (
+            <label className="flex items-start gap-3 text-sm text-gray-700 dark:text-gray-300">
+              <input
+                type="checkbox"
+                checked={formData.paysMaintenanceFees}
+                onChange={(e) => setFormData({ ...formData, paysMaintenanceFees: e.target.checked })}
+                className="mt-1 h-4 w-4 rounded border-gray-300 text-sky-600 focus:ring-sky-500"
+              />
+              <span>Este inquilino paga el mantenimiento. Si no se marca, el cargo queda a cargo del propietario.</span>
+            </label>
+          ) : null}
 
           {/* Actions */}
           <div className="flex justify-end gap-3 pt-4 border-t border-gray-200 dark:border-gray-700">

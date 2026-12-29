@@ -2,6 +2,7 @@ import { createHash } from 'crypto'
 import { readFileSync } from 'fs'
 import os from 'os'
 import path from 'path'
+import { DatabaseSync } from 'node:sqlite'
 import { Client } from 'pg'
 
 const secretsPath = path.join(
@@ -18,6 +19,33 @@ let client: Client | undefined
 
 export function isRemoteDatabase(): boolean {
   return process.env.E2E_TARGET === 'azure'
+}
+
+function sqlitePath(): string | undefined {
+  return process.env.E2E_SQLITE_PATH || undefined
+}
+
+function sqliteValue(value: unknown): string | number | null {
+  if (value == null) return null
+  if (value instanceof Date) return value.toISOString()
+  if (typeof value === 'boolean') return value ? 1 : 0
+  if (typeof value === 'number') return value
+  const text = String(value)
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(text) ? text.toUpperCase() : text
+}
+
+function sqliteQuery(sql: string, params: unknown[]): Record<string, unknown> | undefined {
+  const db = new DatabaseSync(sqlitePath()!)
+  try {
+    const text = sql.replace(/(auth|condo|ops)\./g, '').replace(/::(uuid|text)/g, '').replace(/\$\d+/g, '?')
+    const statement = db.prepare(text)
+    const values = params.map(sqliteValue)
+    if (/^\s*select/i.test(text)) return statement.get(...values) as Record<string, unknown> | undefined
+    statement.run(...values)
+    return undefined
+  } finally {
+    db.close()
+  }
 }
 
 export function escapeSqlLiteral(value: string): string {
@@ -63,6 +91,12 @@ async function queryScalar(sql: string, params: unknown[] = []): Promise<string>
     throw new Error('Las pruebas de base se corren en local contra Postgres, no contra App Service.')
   }
 
+  if (sqlitePath()) {
+    const row = sqliteQuery(sql, params)
+    const value = row ? Object.values(row)[0] : null
+    return value == null ? '' : String(value)
+  }
+
   const result = await getClient().then(db => db.query(sql, params))
   const value = result.rows[0] ? Object.values(result.rows[0])[0] : null
   return value == null ? '' : String(value)
@@ -71,6 +105,11 @@ async function queryScalar(sql: string, params: unknown[] = []): Promise<string>
 async function execute(sql: string, params: unknown[] = []): Promise<void> {
   if (isRemoteDatabase()) {
     throw new Error('Las pruebas de base se corren en local contra Postgres, no contra App Service.')
+  }
+
+  if (sqlitePath()) {
+    sqliteQuery(sql, params)
+    return
   }
 
   await getClient().then(db => db.query(sql, params))

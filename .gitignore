@@ -56,6 +56,9 @@ data/
 ## Documentos bajados de Drive. El puente no los versiona hasta adoptarlos en docs/.
 docs/desde-drive/
 
+## Llave privada de la cuenta de servicio de Firebase. Se sube a Expo, no al repositorio.
+*firebase-adminsdk*.json
+
 ## Runtime artifacts
 playwright-report/
 test-results/

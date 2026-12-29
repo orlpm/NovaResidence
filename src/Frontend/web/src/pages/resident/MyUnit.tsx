@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useAuthStore } from '../../stores/authStore'
 import { residentService } from '../../lib/residentService'
-import { billingService } from '../../lib/billingService'
+import { billingService, FeeType } from '../../lib/billingService'
 import { unitService, unitStatusNames } from '../../lib/unitService'
 import { HomeIcon, MapPinIcon, CurrencyDollarIcon, UserGroupIcon } from '@heroicons/react/24/outline'
 import toast from 'react-hot-toast'
@@ -32,6 +32,16 @@ function MyUnit() {
   const [unit, setUnit] = useState<Unit | null>(null)
   const [balance, setBalance] = useState<Balance | null>(null)
   const [loading, setLoading] = useState(true)
+  const [residentType, setResidentType] = useState<string>('')
+  const [paysMaintenance, setPaysMaintenance] = useState(true)
+  const [tenantForm, setTenantForm] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phoneNumber: '',
+    paysMaintenanceFees: false
+  })
+  const [savingTenant, setSavingTenant] = useState(false)
 
   useEffect(() => {
     loadUnitInfo()
@@ -42,6 +52,11 @@ function MyUnit() {
     try {
       // Obtener información del residente (incluye unitId)
       const resident = await residentService.getResidentInfo(user.id)
+      const paysFees = resident?.type === 'Owner'
+        || (resident?.type === 'Tenant' && resident.paysMaintenanceFees === true)
+      const tenantWithoutFees = resident != null && !paysFees
+      setResidentType(resident?.type || '')
+      setPaysMaintenance(!tenantWithoutFees)
       
       if (resident && resident.unitId) {
         // Obtener información detallada de la unidad
@@ -80,13 +95,28 @@ function MyUnit() {
 
         // Obtener balance
         try {
-          const balanceData = await billingService.getUnitBalance(resident.unitId)
-          setBalance({
-            balance: balanceData.balance ?? (balanceData as any).Balance ?? 0,
-            totalCharged: (balanceData as any).totalDue ?? (balanceData as any).TotalDue ?? balanceData.totalCharged ?? 0,
-            totalPaid: balanceData.totalPaid ?? (balanceData as any).TotalPaid ?? 0,
-            overdueAmount: (balanceData as any).overdueCharges > 0 ? balanceData.balance : 0
-          })
+          if (tenantWithoutFees) {
+            const charges = await billingService.getUnitCharges(resident.unitId)
+            const visible = charges.filter(
+              (charge) => charge.feeType !== FeeType.MonthlyMaintenance && charge.feeType !== FeeType.LateFee
+            )
+            const pending = visible.reduce((sum, charge) => sum + (charge.balance || 0), 0)
+            const overdue = visible.filter((charge) => charge.isOverdue).reduce((sum, charge) => sum + (charge.balance || 0), 0)
+            setBalance({
+              balance: pending,
+              totalCharged: visible.reduce((sum, charge) => sum + (charge.amount || 0), 0),
+              totalPaid: visible.reduce((sum, charge) => sum + (charge.paidAmount || 0), 0),
+              overdueAmount: overdue
+            })
+          } else {
+            const balanceData = await billingService.getUnitBalance(resident.unitId)
+            setBalance({
+              balance: balanceData.balance ?? (balanceData as any).Balance ?? 0,
+              totalCharged: (balanceData as any).totalDue ?? (balanceData as any).TotalDue ?? balanceData.totalCharged ?? 0,
+              totalPaid: balanceData.totalPaid ?? (balanceData as any).TotalPaid ?? 0,
+              overdueAmount: (balanceData as any).overdueCharges > 0 ? balanceData.balance : 0
+            })
+          }
         } catch (error) {
           console.warn('Error loading balance:', error)
         }
@@ -172,7 +202,82 @@ function MyUnit() {
         </div>
       </div>
 
-      {/* Cuota de Mantenimiento */}
+      {residentType === 'Owner' ? (
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-700 p-6 mb-6">
+          <h3 className="text-xl font-black text-gray-900 dark:text-white mb-2">Registrar inquilino</h3>
+          <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+            El mantenimiento sigue a cargo del propietario, salvo que marques que este inquilino lo va a pagar.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input
+              value={tenantForm.firstName}
+              onChange={(event) => setTenantForm({ ...tenantForm, firstName: event.target.value })}
+              placeholder="Nombre"
+              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-sky-500"
+            />
+            <input
+              value={tenantForm.lastName}
+              onChange={(event) => setTenantForm({ ...tenantForm, lastName: event.target.value })}
+              placeholder="Apellido"
+              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-sky-500"
+            />
+            <input
+              value={tenantForm.email}
+              onChange={(event) => setTenantForm({ ...tenantForm, email: event.target.value })}
+              placeholder="Correo"
+              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-sky-500"
+            />
+            <input
+              value={tenantForm.phoneNumber}
+              onChange={(event) => setTenantForm({ ...tenantForm, phoneNumber: event.target.value })}
+              placeholder="Teléfono"
+              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-sky-500"
+            />
+          </div>
+          <label className="mt-3 flex items-start gap-3 text-sm text-gray-700 dark:text-gray-300">
+            <input
+              type="checkbox"
+              checked={tenantForm.paysMaintenanceFees}
+              onChange={(event) => setTenantForm({ ...tenantForm, paysMaintenanceFees: event.target.checked })}
+              className="mt-1 h-4 w-4 rounded border-gray-300 text-sky-600 focus:ring-sky-500"
+            />
+            <span>Este inquilino paga el mantenimiento.</span>
+          </label>
+          <button
+            type="button"
+            disabled={savingTenant}
+            onClick={async () => {
+              if (!unit || !tenantForm.firstName.trim() || !tenantForm.lastName.trim() || !tenantForm.email.trim()) {
+                toast.error('Completa nombre, apellido y correo')
+                return
+              }
+              setSavingTenant(true)
+              try {
+                await residentService.createResident({
+                  unitId: unit.id,
+                  firstName: tenantForm.firstName.trim(),
+                  lastName: tenantForm.lastName.trim(),
+                  email: tenantForm.email.trim(),
+                  phoneNumber: tenantForm.phoneNumber.trim() || undefined,
+                  type: 'Tenant',
+                  paysMaintenanceFees: tenantForm.paysMaintenanceFees
+                })
+                setTenantForm({ firstName: '', lastName: '', email: '', phoneNumber: '', paysMaintenanceFees: false })
+                toast.success('Inquilino registrado')
+              } catch {
+                toast.error('No se pudo registrar al inquilino')
+              } finally {
+                setSavingTenant(false)
+              }
+            }}
+            className="mt-4 inline-flex items-center px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl disabled:opacity-50"
+          >
+            {savingTenant ? 'Guardando…' : 'Registrar inquilino'}
+          </button>
+        </div>
+      ) : null}
+
+      {paysMaintenance ? (
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-700 p-6 mb-6">
         <div className="flex items-center space-x-3 mb-4">
           <div className="p-3 bg-green-100 dark:bg-green-900/30 rounded-xl">
@@ -188,6 +293,7 @@ function MyUnit() {
           </p>
         </div>
       </div>
+      ) : null}
 
       {/* Resumen de Pagos */}
       {balance && (

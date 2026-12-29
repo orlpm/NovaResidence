@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "588934815995",
+    "project_id": "domuscond",
+    "storage_bucket": "domuscond.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:588934815995:android:a48e7263d46d0ca61e905e",
+        "android_client_info": {
+          "package_name": "com.domuscond.mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCn5wBGHq0f8zd0QY154kYMwwtQTx3b5Ko"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

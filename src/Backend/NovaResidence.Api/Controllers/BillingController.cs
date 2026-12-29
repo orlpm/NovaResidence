@@ -269,6 +269,38 @@ public class BillingController : ControllerBase
         return Ok(result.Value);
     }
 
+    [HttpPost("payments/batch")]
+    public async Task<ActionResult<List<Guid>>> RecordPaymentsBatch([FromBody] RecordPaymentsBatchRequest request)
+    {
+        if (request.Payments == null || request.Payments.Count == 0)
+            return BadRequest("No hay cargos para pagar");
+
+        foreach (var line in request.Payments)
+        {
+            if (!await _tenantAccessService.CanAccessChargeAsync(User, line.ChargeId))
+                return TenantForbidden();
+        }
+
+        if (request.ReceivedById.HasValue && !await _tenantAccessService.CanAccessUserAsync(User, request.ReceivedById.Value))
+            return TenantForbidden();
+
+        var result = await _mediator.Send(new RecordPaymentsBatchCommand(
+            request.Payments.Select(line => new BatchPaymentLine(line.ChargeId, line.Amount)).ToList(),
+            request.PaymentMethod,
+            request.PaymentDate ?? DateTime.UtcNow,
+            request.ReceivedById,
+            request.ReferenceNumber,
+            request.Notes,
+            request.ProofImageUrl));
+
+        if (!result.IsSuccess)
+            return result.Status == ResultStatus.NotFound
+                ? NotFound(result.Errors)
+                : BadRequest(result.Errors);
+
+        return Ok(result.Value);
+    }
+
     [HttpPost("payments/upload-proof")]
     public async Task<ActionResult<string>> UploadPaymentProof(IFormFile file)
     {
@@ -567,6 +599,18 @@ public record CreateBulkChargesRequest(
 public record CancelChargeRequest(string Reason);
 
 public record ForgiveChargeRequest(string Reason);
+
+public record BatchPaymentLineRequest(Guid ChargeId, decimal Amount);
+
+public record RecordPaymentsBatchRequest(
+    List<BatchPaymentLineRequest> Payments,
+    PaymentMethod PaymentMethod,
+    DateTime? PaymentDate = null,
+    Guid? ReceivedById = null,
+    string? ReferenceNumber = null,
+    string? Notes = null,
+    string? ProofImageUrl = null
+);
 
 public record RecordPaymentRequest(
     Guid ChargeId,

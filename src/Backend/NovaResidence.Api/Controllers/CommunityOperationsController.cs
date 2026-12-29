@@ -326,7 +326,7 @@ public class ParkingController : ControllerBase
 }
 
 [ApiController]
-[Authorize(Roles = "admin,superadmin,security")]
+[Authorize(Roles = "admin,subadmin,superadmin,security")]
 [Route("api/security-rounds")]
 public class SecurityRoundsController : ControllerBase
 {
@@ -354,6 +354,7 @@ public class SecurityRoundsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "admin,superadmin,security")]
     public async Task<IActionResult> Create([FromBody] CreateRoundRequest request)
     {
         if (!await _tenantAccess.CanAccessCondominiumAsync(User, request.CondominiumId))

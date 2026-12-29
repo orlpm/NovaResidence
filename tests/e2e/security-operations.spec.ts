@@ -1,6 +1,7 @@
 import { test, expect, type APIRequestContext, type Page } from '@playwright/test'
 import { createAdminCondominiumScenario, asId } from './helpers/condominium'
 import { buildScenarioProfile } from './helpers/demo-data'
+import { signPrivacyNoticeIfAsked } from './helpers/auth'
 
 const API_BASE = process.env.E2E_API_BASE || 'http://localhost:5001/api'
 const SUPERADMIN_EMAIL = 'superadmin@novaresidence.com'
@@ -32,6 +33,7 @@ async function loginUI(page: Page) {
   await page.fill('input[type="password"]', SUPERADMIN_PASSWORD)
   await page.click('button[type="submit"]')
   await page.waitForURL(/\/superadmin(\/|$)/, { timeout: 15000 })
+  await signPrivacyNoticeIfAsked(page)
 }
 
 test.describe('Security operational flows', () => {

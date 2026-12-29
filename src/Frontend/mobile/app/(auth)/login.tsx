@@ -275,6 +275,9 @@ export default function LoginScreen() {
               </Text>
             </Pressable>
           </View>
+          <Pressable testID="login-privacy" onPress={() => router.push('/privacy')}>
+            <Text style={styles.forgotLink}>Aviso de privacidad</Text>
+          </Pressable>
           <Text style={styles.envUrlText} numberOfLines={1}>
             {apiBaseUrl}
           </Text>

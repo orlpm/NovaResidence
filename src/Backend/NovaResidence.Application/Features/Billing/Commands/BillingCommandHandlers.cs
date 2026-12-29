@@ -413,6 +413,106 @@ public class DeleteChargesByCondominiumCommandHandler : IRequestHandler<DeleteCh
     }
 }
 
+public class RecordPaymentsBatchCommandHandler : IRequestHandler<RecordPaymentsBatchCommand, Result<List<Guid>>>
+{
+    private readonly IApplicationDbContext _context;
+    private readonly IMediator _mediator;
+    private readonly IOperationalNotifier _notifier;
+    private readonly ILogger<RecordPaymentsBatchCommandHandler> _logger;
+
+    public RecordPaymentsBatchCommandHandler(
+        IApplicationDbContext context,
+        IMediator mediator,
+        IOperationalNotifier notifier,
+        ILogger<RecordPaymentsBatchCommandHandler> logger)
+    {
+        _context = context;
+        _mediator = mediator;
+        _notifier = notifier;
+        _logger = logger;
+    }
+
+    public async ValueTask<Result<List<Guid>>> Handle(RecordPaymentsBatchCommand request, CancellationToken cancellationToken)
+    {
+        if (request.Payments.Count == 0)
+            return Result.Error(new Ardalis.Result.ErrorList(new[] { "No hay cargos para pagar" }, null));
+
+        var ids = request.Payments.Select(line => line.ChargeId).ToList();
+        if (ids.Distinct().Count() != ids.Count)
+            return Result.Error(new Ardalis.Result.ErrorList(new[] { "Hay un cargo repetido en el pago" }, null));
+
+        var charges = await _context.Charges
+            .Include(charge => charge.Payments)
+            .Where(charge => ids.Contains(charge.Id))
+            .ToListAsync(cancellationToken);
+
+        if (charges.Count != ids.Count)
+            return Result.NotFound(new string[] { "Uno o más cargos no existen" });
+
+        if (charges.Select(charge => charge.UnitId).Distinct().Count() != 1)
+            return Result.Error(new Ardalis.Result.ErrorList(new[] { "Pagar todo solo cubre cargos de la misma unidad" }, null));
+
+        var created = new List<Payment>();
+        try
+        {
+            foreach (var line in request.Payments)
+            {
+                var charge = charges.First(item => item.Id == line.ChargeId);
+                if (line.Amount <= 0 || line.Amount > charge.Balance + 0.01m)
+                    return Result.Error(new Ardalis.Result.ErrorList(new[] { $"El monto de {charge.Concept} no coincide con su saldo" }, null));
+
+                var payment = Payment.Create(
+                    line.ChargeId,
+                    line.Amount,
+                    request.PaymentMethod,
+                    request.PaymentDate,
+                    request.ReceivedById,
+                    request.ReferenceNumber,
+                    request.Notes);
+                if (!string.IsNullOrEmpty(request.ProofImageUrl))
+                    payment.SetProofImageUrl(request.ProofImageUrl);
+
+                _context.Payments.Add(payment);
+                charge.ApplyPayment(payment);
+                created.Add(payment);
+            }
+
+            await _context.SaveChangesAsync(cancellationToken);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Result.Error(new Ardalis.Result.ErrorList(new[] { ex.Message }, null));
+        }
+
+        var condominiumId = charges[0].CondominiumId;
+        var total = created.Sum(payment => payment.Amount);
+        await _notifier.NotifyRoleAsync(condominiumId, UserRole.CondominiumAdmin, NotificationType.PaymentReceived, "Pago por verificar", $"${total:N2} del saldo completo", "Payment", created[0].Id, null, cancellationToken);
+        await _notifier.NotifyRoleAsync(condominiumId, UserRole.SubAdmin, NotificationType.PaymentReceived, "Pago por verificar", $"${total:N2} del saldo completo", "Payment", created[0].Id, null, cancellationToken);
+
+        var residents = await _context.Residents
+            .Where(resident => resident.UnitId == charges[0].UnitId && resident.IsRegistered && resident.UserId != null)
+            .ToListAsync(cancellationToken);
+        foreach (var resident in residents)
+        {
+            if (!resident.UserId.HasValue) continue;
+            await _mediator.Send(new CreateNotificationCommand(
+                condominiumId,
+                resident.UserId.Value,
+                NotificationType.PaymentReceived,
+                "Pago registrado",
+                $"Se registró el pago del saldo completo por ${total:N2}.",
+                NotificationPriority.Normal,
+                charges[0].UnitId,
+                "Payment",
+                created[0].Id,
+                "/resident/payments"), cancellationToken);
+        }
+
+        _logger.LogInformation("Recorded {Count} payments in one batch", created.Count);
+        return Result.Success(created.Select(payment => payment.Id).ToList());
+    }
+}
+
 public class RecordPaymentCommandHandler : IRequestHandler<RecordPaymentCommand, Result<Guid>>
 {
     private readonly IApplicationDbContext _context;

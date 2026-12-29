@@ -1,0 +1,42 @@
+appId: com.domuscond.mobile
+url: http://localhost:19006
+name: Admin revisa visitas, rondas e invitación
+tags:
+  - critical
+  - admin
+---
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: admin@novaresidence.com
+      PASSWORD: "Pass123."
+- extendedWaitUntil:
+    visible: "Por Aprobar Hoy"
+    timeout: 60000
+- tapOn: "Visitas"
+- extendedWaitUntil:
+    visible: "Visitas pendientes"
+    timeout: 20000
+- assertVisible: "Mariana Gómez"
+- tapOn: "Rondas"
+- extendedWaitUntil:
+    visible: "Bitácora de rondas"
+    timeout: 20000
+- assertVisible: "Perímetro y Accesos"
+- tapOn: "Buscador"
+- extendedWaitUntil:
+    visible:
+      id: "admin-directory-search-input"
+    timeout: 20000
+- tapOn:
+    id: "admin-directory-search-input"
+- inputText: "Ana Delgado"
+- extendedWaitUntil:
+    visible: "Ana Delgado"
+    timeout: 15000
+- tapOn: "Ana Delgado"
+- extendedWaitUntil:
+    visible:
+      id: "directory-invite-resident"
+    timeout: 15000
+- assertVisible: "Generar invitación"

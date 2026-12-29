@@ -1,7 +1,7 @@
 import { test, expect, type Page, type APIRequestContext } from '@playwright/test'
 import { createAdminCondominiumScenario, asId } from './helpers/condominium'
 import { buildScenarioProfile } from './helpers/demo-data'
-import { uniqueEmail } from './helpers/auth'
+import { signPrivacyNoticeIfAsked, uniqueEmail } from './helpers/auth'
 
 const API_BASE = process.env.E2E_API_BASE || 'http://localhost:5001/api'
 const SUPERADMIN_EMAIL = 'superadmin@novaresidence.com'
@@ -27,6 +27,7 @@ async function loginUI(page: Page, email: string, password: string) {
   await page.fill('input[type="password"]', password)
   await page.click('button[type="submit"]')
   await page.waitForURL(/\/superadmin(\/|$)/, { timeout: 15000 })
+  await signPrivacyNoticeIfAsked(page)
 }
 
 test.describe('Staff Management E2E', () => {

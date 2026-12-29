@@ -1,5 +1,6 @@
 import { test, expect, type Page, type APIRequestContext } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { signPrivacyNoticeIfAsked } from './e2e/helpers/auth';
 
 const API_BASE = process.env.E2E_API_BASE || 'http://localhost:5001/api';
 const SUPERADMIN_EMAIL = 'superadmin@novaresidence.com';
@@ -55,6 +56,7 @@ async function loginUI(page: Page, email: string, password: string) {
   await page.fill('input[type="password"]', password);
   await page.click('button[type="submit"]');
   await page.waitForURL(/\/(superadmin|admin|resident)/, { timeout: 15000 });
+  await signPrivacyNoticeIfAsked(page);
 }
 
 async function registerConfirmedAdminUser(request: APIRequestContext): Promise<{ email: string; password: string; userId: string }> {

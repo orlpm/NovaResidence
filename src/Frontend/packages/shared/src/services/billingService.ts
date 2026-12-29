@@ -237,6 +237,16 @@ export interface RecordPaymentRequest {
   proofImageUrl?: string | null
 }
 
+export interface RecordPaymentsBatchRequest {
+  payments: { chargeId: string; amount: number }[]
+  paymentMethod: PaymentMethod
+  paymentDate?: string | null
+  receivedById?: string | null
+  referenceNumber?: string | null
+  notes?: string | null
+  proofImageUrl?: string | null
+}
+
 export interface VerifyPaymentRequest {
   verifiedById: string
 }
@@ -314,6 +324,11 @@ export const billingService = {
 
   async recordPayment(request: RecordPaymentRequest): Promise<string> {
     const response = await sharedApiClient.post<string>('/billing/payments', request)
+    return response.data
+  },
+
+  async recordPaymentsBatch(request: RecordPaymentsBatchRequest): Promise<string[]> {
+    const response = await sharedApiClient.post<string[]>('/billing/payments/batch', request)
     return response.data
   },
 

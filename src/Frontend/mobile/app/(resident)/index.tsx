@@ -46,6 +46,7 @@ import {
 import { BoardingPassSheet } from '../../src/components/resident/BoardingPassSheet'
 import { radius, spacing, useThemeColors, type AppColors } from '../../src/theme/tokens'
 import { haptics } from '../../src/lib/haptics'
+import { chargesVisibleToResident, residentPaysMaintenance } from '../../src/lib/residentCharges'
 
 export default function ResidentHomeScreen() {
   const colors = useThemeColors()
@@ -110,23 +111,29 @@ export default function ResidentHomeScreen() {
             : Promise.resolve([])
         ])
 
-      const computedBalance =
-        balanceRes?.balance ??
-        (balanceRes as any)?.Balance ??
-        unitChargesRes.reduce((acc, c) => acc + (c.balance || 0), 0)
+      const visibleCharges = chargesVisibleToResident(unitChargesRes, resolvedResident)
+      const paysMaintenance = residentPaysMaintenance(resolvedResident)
+      const computedBalance = paysMaintenance
+        ? (balanceRes?.balance ??
+          (balanceRes as any)?.Balance ??
+          visibleCharges.reduce((acc, c) => acc + (c.balance || 0), 0))
+        : visibleCharges.reduce((acc, c) => acc + (c.balance || 0), 0)
 
       const overdueCount =
         (balanceRes as any)?.OverdueCharges ?? balanceRes?.overdueAmount ?? 0
-      const computedOverdue =
-        overdueCount > 0
+      const computedOverdue = paysMaintenance
+        ? overdueCount > 0
           ? computedBalance
-          : unitChargesRes
+          : visibleCharges
               .filter((c) => c.isOverdue)
               .reduce((acc, c) => acc + (c.balance || 0), 0)
+        : visibleCharges
+            .filter((c) => c.isOverdue)
+            .reduce((acc, c) => acc + (c.balance || 0), 0)
 
       setBalance(computedBalance)
       setOverdueAmount(computedOverdue)
-      setCharges(unitChargesRes)
+      setCharges(visibleCharges)
       setVisits(myVisitsRes)
       setPackages(unitPackagesRes)
       setIncidents(myIncidentsRes)

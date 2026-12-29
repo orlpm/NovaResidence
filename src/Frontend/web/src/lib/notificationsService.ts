@@ -187,8 +187,12 @@ export const getNotificationActionUrl = (notification: NotificationDto, basePath
 }
 
 // Helper function to format relative time
+// The API stores UTC. A timestamp without a zone is read as UTC, not as local time.
+export const parseApiDate = (value: string): Date =>
+  new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(value) ? value : `${value}Z`)
+
 export const formatRelativeTime = (dateString: string): string => {
-  const date = new Date(dateString)
+  const date = parseApiDate(dateString)
   const now = new Date()
   const diffMs = now.getTime() - date.getTime()
   const diffSec = Math.floor(diffMs / 1000)

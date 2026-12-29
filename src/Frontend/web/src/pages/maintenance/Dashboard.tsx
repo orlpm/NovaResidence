@@ -53,7 +53,7 @@ export default function MaintenanceDashboard() {
       },
       {
         name: 'Pendientes de Recibir',
-        value: incidents.filter(i => i.status === IncidentStatus.Open || i.status === IncidentStatus.Reopened).length,
+        value: incidents.filter(i => i.status === IncidentStatus.Open).length,
         icon: Wrench,
         color: 'text-orange-600',
         bgColor: 'bg-orange-100 dark:bg-orange-900/20'

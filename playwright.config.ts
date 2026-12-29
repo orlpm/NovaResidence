@@ -2,6 +2,20 @@ import { defineConfig, devices } from '@playwright/test';
 
 const remoteBaseUrl = process.env.E2E_BASE_URL;
 const isRemote = Boolean(remoteBaseUrl);
+const sqlitePath = process.env.E2E_SQLITE_PATH;
+const apiCommand = sqlitePath
+  ? `dotnet run --project "./src/Backend/NovaResidence.Api/NovaResidence.Api.csproj" --no-launch-profile`
+  : 'dotnet run --project "./src/Backend/NovaResidence.Api/NovaResidence.Api.csproj" --urls "http://localhost:5001"';
+const apiEnv = sqlitePath
+  ? {
+      ASPNETCORE_ENVIRONMENT: 'Development',
+      ASPNETCORE_URLS: 'http://localhost:5001',
+      UseSqlite: 'true',
+      ConnectionStrings__DefaultConnection: `Data Source=${sqlitePath}`,
+      ConnectionStrings__Postgres: ' ',
+      ConnectionStrings__Neon: ' '
+    }
+  : undefined;
 
 export default defineConfig({
   testDir: './tests',
@@ -28,10 +42,11 @@ export default defineConfig({
 
   webServer: isRemote ? undefined : [
     {
-      command: 'dotnet run --project "./src/Backend/NovaResidence.Api/NovaResidence.Api.csproj" --urls "http://localhost:5001"',
+      command: apiCommand,
       cwd: '.',
       url: 'http://localhost:5001/swagger/index.html',
-      reuseExistingServer: true,
+      reuseExistingServer: !sqlitePath,
+      env: apiEnv,
       timeout: 240000,
     },
     {

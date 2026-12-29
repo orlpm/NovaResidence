@@ -22,7 +22,7 @@
         "simulator": false
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://novaresidence-api.azurewebsites.net/api"
+        "EXPO_PUBLIC_API_URL": "https://domuscond.com/api"
       }
     }
   }

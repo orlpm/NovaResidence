@@ -43,7 +43,7 @@ export default function DesktopOnlyScreen() {
 
         <View style={styles.urlBox}>
           <Text style={styles.urlLabel}>Abre en tu navegador de PC:</Text>
-          <Text style={styles.urlValue}>https://novaresidence-api.azurewebsites.net</Text>
+          <Text style={styles.urlValue}>https://domuscond.com</Text>
         </View>
 
         <BigButton

@@ -261,7 +261,8 @@ public class AuthController : ControllerBase
         return defaultRole.ToLowerInvariant() switch
         {
             "superadmin" => "superadmin",
-            "admin" or "condominiumadmin" or "subadmin" => "admin",
+            "admin" or "condominiumadmin" => "admin",
+            "subadmin" => "subadmin",
             "securityguard" => "security",
             "maintenance" or "cleaning" => "maintenance",
             "accountant" => "accountant",

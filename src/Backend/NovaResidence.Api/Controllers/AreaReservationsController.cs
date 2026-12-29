@@ -96,7 +96,7 @@ public class AreaReservationsController : ControllerBase
     }
 
     [HttpPost("{id:guid}/approve")]
-    [Authorize(Roles = "admin,superadmin")]
+    [Authorize(Roles = "admin,subadmin,superadmin")]
     public async Task<IActionResult> Approve(Guid id)
     {
         var reservation = await _context.CondominiumAreaReservations.FirstOrDefaultAsync(item => item.Id == id);

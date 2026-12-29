@@ -107,7 +107,7 @@ public class CommonAreasController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "admin,superadmin")]
+    [Authorize(Roles = "admin,subadmin,superadmin")]
     public async Task<IActionResult> Create([FromBody] CreateCommonAreaRequest request)
     {
         try
@@ -136,7 +136,7 @@ public class CommonAreasController : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
-    [Authorize(Roles = "admin,superadmin")]
+    [Authorize(Roles = "admin,subadmin,superadmin")]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateCommonAreaRequest request)
     {
         try
@@ -170,7 +170,7 @@ public class CommonAreasController : ControllerBase
     }
 
     [HttpPatch("{id:guid}/status")]
-    [Authorize(Roles = "admin,superadmin")]
+    [Authorize(Roles = "admin,subadmin,superadmin")]
     public async Task<IActionResult> SetStatus(Guid id, [FromBody] SetCommonAreaStatusRequest request)
     {
         try
@@ -194,7 +194,7 @@ public class CommonAreasController : ControllerBase
     }
 
     [HttpPost("upload-image")]
-    [Authorize(Roles = "admin,superadmin")]
+    [Authorize(Roles = "admin,subadmin,superadmin")]
     public async Task<IActionResult> UploadImage(IFormFile file)
     {
         if (file == null || file.Length == 0)
@@ -222,7 +222,7 @@ public class CommonAreasController : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
-    [Authorize(Roles = "admin,superadmin")]
+    [Authorize(Roles = "admin,subadmin,superadmin")]
     public async Task<IActionResult> Delete(Guid id)
     {
         try

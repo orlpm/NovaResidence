@@ -96,7 +96,7 @@ export function ActionCard({
 
       {children ? <View style={styles.childrenWrap}>{children}</View> : null}
 
-      {actionLabel && onActionPress ? (
+      {(actionLabel && onActionPress) || (secondaryActionLabel && onSecondaryActionPress) ? (
         <View style={styles.actionsRow}>
           {secondaryActionLabel && onSecondaryActionPress ? (
             <View style={styles.actionFlex}>
@@ -107,15 +107,17 @@ export function ActionCard({
               />
             </View>
           ) : null}
-          <View style={styles.actionFlex}>
-            <BigButton
-              testID={actionTestID}
-              label={actionLabel}
-              variant={actionVariant}
-              loading={actionLoading}
-              onPress={onActionPress}
-            />
-          </View>
+          {actionLabel && onActionPress ? (
+            <View style={styles.actionFlex}>
+              <BigButton
+                testID={actionTestID}
+                label={actionLabel}
+                variant={actionVariant}
+                loading={actionLoading}
+                onPress={onActionPress}
+              />
+            </View>
+          ) : null}
         </View>
       ) : null}
     </Container>

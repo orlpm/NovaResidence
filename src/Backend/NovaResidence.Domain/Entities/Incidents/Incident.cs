@@ -93,12 +93,12 @@ public class Incident : BaseEntity
         AcknowledgedAt = DateTime.UtcNow;
     }
 
-    public void AssignTo(Guid userId, DateTime? estimatedCompletion = null)
+    public void AssignTo(Guid userId, DateTime? estimatedCompletion = null, bool startNow = true)
     {
         AssignedToId = userId;
         EstimatedCompletionDate = estimatedCompletion;
-        
-        if (Status == IncidentStatus.Open || Status == IncidentStatus.Acknowledged)
+
+        if (startNow && (Status == IncidentStatus.Open || Status == IncidentStatus.Acknowledged))
         {
             Status = IncidentStatus.InProgress;
             InProgressAt = DateTime.UtcNow;
@@ -137,6 +137,37 @@ public class Incident : BaseEntity
             throw new InvalidOperationException("Only resolved incidents can be closed");
             
         Status = IncidentStatus.Closed;
+    }
+
+    /// <summary>
+    /// Moves the incident back one status. An open incident has nowhere to return.
+    /// </summary>
+    public IncidentStatus StepBack(Guid actorId, string reason)
+    {
+        Guard.Against.NullOrWhiteSpace(reason, nameof(reason));
+
+        var previous = Status switch
+        {
+            IncidentStatus.Closed => IncidentStatus.Resolved,
+            IncidentStatus.Resolved => IncidentStatus.InProgress,
+            IncidentStatus.InProgress => AcknowledgedAt.HasValue
+                ? IncidentStatus.Acknowledged
+                : IncidentStatus.Open,
+            IncidentStatus.Acknowledged => IncidentStatus.Open,
+            _ => throw new InvalidOperationException("Una incidencia abierta no tiene un estado anterior.")
+        };
+
+        var from = Status;
+        Status = previous;
+        if (from is IncidentStatus.Resolved or IncidentStatus.Closed && previous == IncidentStatus.InProgress)
+        {
+            ResolvedAt = null;
+            ResolvedById = null;
+            ResolutionNotes = null;
+        }
+
+        AddComment(actorId, $"Regresada de {from} a {previous}: {reason}");
+        return previous;
     }
 
     public void Reopen(string reason)

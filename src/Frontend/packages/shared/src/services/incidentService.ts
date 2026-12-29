@@ -3,15 +3,18 @@ import { appendFileToFormData, UploadableFile } from '../uploadLimits'
 
 export enum IncidentType {
   Maintenance = 0,
-  Security = 1,
-  Noise = 2,
-  Parking = 3,
-  CommonArea = 4,
-  Plumbing = 5,
-  Electrical = 6,
-  Structural = 7,
-  Pest = 8,
-  Other = 9
+  Plumbing = 1,
+  Electrical = 2,
+  Security = 3,
+  Noise = 4,
+  Parking = 5,
+  CommonArea = 6,
+  Cleaning = 7,
+  Elevator = 8,
+  HVAC = 9,
+  Structural = 10,
+  Pest = 11,
+  Other = 99
 }
 
 export enum IncidentPriority {
@@ -27,17 +30,20 @@ export enum IncidentStatus {
   InProgress = 2,
   Resolved = 3,
   Closed = 4,
-  Reopened = 5
+  Cancelled = 5
 }
 
 export const incidentTypeNames: Record<IncidentType, string> = {
   [IncidentType.Maintenance]: 'Mantenimiento',
+  [IncidentType.Plumbing]: 'Plomería',
+  [IncidentType.Electrical]: 'Eléctrico',
   [IncidentType.Security]: 'Seguridad',
   [IncidentType.Noise]: 'Ruido',
   [IncidentType.Parking]: 'Estacionamiento',
   [IncidentType.CommonArea]: 'Áreas Comunes',
-  [IncidentType.Plumbing]: 'Plomería',
-  [IncidentType.Electrical]: 'Eléctrico',
+  [IncidentType.Cleaning]: 'Limpieza',
+  [IncidentType.Elevator]: 'Elevador',
+  [IncidentType.HVAC]: 'Clima',
   [IncidentType.Structural]: 'Estructural',
   [IncidentType.Pest]: 'Plagas',
   [IncidentType.Other]: 'Otro'
@@ -56,7 +62,7 @@ export const incidentStatusNames: Record<IncidentStatus, string> = {
   [IncidentStatus.InProgress]: 'En Progreso',
   [IncidentStatus.Resolved]: 'Resuelta',
   [IncidentStatus.Closed]: 'Cerrada',
-  [IncidentStatus.Reopened]: 'Reabierta'
+  [IncidentStatus.Cancelled]: 'Cancelada'
 }
 
 export interface IncidentCommentDto {
@@ -145,6 +151,11 @@ export interface ResolveIncidentRequest {
   resolvedById: string
   resolutionNotes: string
   actualCost?: number | null
+  evidenceUrl?: string | null
+}
+
+export interface StepBackIncidentRequest {
+  reason: string
 }
 
 export interface ReopenIncidentRequest {
@@ -268,6 +279,10 @@ export const incidentService = {
 
   async reopen(id: string, request: ReopenIncidentRequest): Promise<void> {
     await sharedApiClient.post(`/incidents/${id}/reopen`, request)
+  },
+
+  async stepBack(id: string, request: StepBackIncidentRequest): Promise<void> {
+    await sharedApiClient.post(`/incidents/${id}/step-back`, request)
   },
 
   async addComment(id: string, request: AddCommentRequest): Promise<string> {

@@ -249,7 +249,8 @@ public class IncidentsController : ControllerBase
             id, 
             request.ResolvedById, 
             request.ResolutionNotes, 
-            request.ActualCost
+            request.ActualCost,
+            request.EvidenceUrl
         ));
         
         if (!result.IsSuccess)
@@ -273,6 +274,28 @@ public class IncidentsController : ControllerBase
                 ? NotFound(result.Errors) 
                 : BadRequest(result.Errors);
         
+        return NoContent();
+    }
+
+    [HttpPost("{id:guid}/step-back")]
+    public async Task<ActionResult> StepBackIncident(Guid id, [FromBody] StepBackIncidentRequest request)
+    {
+        if (!await _tenantAccessService.CanAccessIncidentAsync(User, id))
+            return TenantForbidden();
+
+        var raw = User.FindFirst("userId")?.Value ?? User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (!Guid.TryParse(raw, out var actorId))
+            return Unauthorized();
+
+        var result = await _mediator.Send(new StepBackIncidentCommand(id, actorId, request.Reason));
+        if (!result.IsSuccess)
+            return result.Status switch
+            {
+                ResultStatus.NotFound => NotFound(result.Errors),
+                ResultStatus.Forbidden => StatusCode(StatusCodes.Status403Forbidden, result.Errors),
+                _ => BadRequest(result.Errors)
+            };
+
         return NoContent();
     }
 
@@ -346,8 +369,9 @@ public record UpdateIncidentRequest(
 
 public record AssignIncidentRequest(Guid AssigneeId);
 
-public record ResolveIncidentRequest(Guid ResolvedById, string ResolutionNotes, decimal? ActualCost = null);
+public record ResolveIncidentRequest(Guid ResolvedById, string ResolutionNotes, decimal? ActualCost = null, string? EvidenceUrl = null);
 
 public record ReopenIncidentRequest(string Reason);
+public record StepBackIncidentRequest(string Reason);
 
 public record AddCommentRequest(Guid UserId, string Content, bool IsInternal = false);

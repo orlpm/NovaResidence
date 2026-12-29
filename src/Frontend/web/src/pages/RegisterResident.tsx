@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { residentService } from '../lib/residentService';
+import SimplifiedPrivacyNotice from '../components/privacy/SimplifiedPrivacyNotice';
 import { apiClient } from '../lib/apiClient';
 import { Building2, User, Mail, Phone, Lock, ArrowRight, Home, UserCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -329,6 +330,8 @@ export default function RegisterResident() {
                   />
                 </div>
               </div>
+
+              <SimplifiedPrivacyNotice />
 
               <button
                 type="submit"

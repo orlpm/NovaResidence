@@ -65,6 +65,7 @@ public interface IApplicationDbContext
     // Notifications Module
     DbSet<Domain.Entities.Notifications.Notification> Notifications { get; }
     DbSet<Domain.Entities.Notifications.PushDevice> PushDevices { get; }
+    DbSet<Domain.Entities.Authentication.PrivacyAcceptance> PrivacyAcceptances { get; }
     DbSet<Domain.Entities.Communications.CommunicationOutbox> CommunicationOutbox { get; }
     DbSet<Domain.Entities.Communications.WhatsappMonthlyQuota> WhatsappMonthlyQuotas { get; }
     DbSet<Domain.Entities.Communications.WhatsappSession> WhatsappSessions { get; }

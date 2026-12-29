@@ -135,6 +135,7 @@ public static class DependencyInjection
         services.AddSingleton<VapidKeyStore>();
         services.AddScoped<IPushNotificationSender, PushNotificationSender>();
         services.AddScoped<IAccountDeletionService, AccountDeletionService>();
+        services.AddSingleton<PrivacyNoticeCatalog>();
         services.AddScoped<IOperationalNotifier, OperationalNotifier>();
         services.AddDataProtection()
             .PersistKeysToFileSystem(new DirectoryInfo(DataProtectionPath(configuration)))

@@ -47,6 +47,18 @@ public record DeleteChargesByCondominiumCommand(
 ) : IRequest<Result<int>>; // Returns count of deleted charges
 
 // Payments
+public record BatchPaymentLine(Guid ChargeId, decimal Amount);
+
+public record RecordPaymentsBatchCommand(
+    IReadOnlyList<BatchPaymentLine> Payments,
+    PaymentMethod PaymentMethod,
+    DateTime PaymentDate,
+    Guid? ReceivedById = null,
+    string? ReferenceNumber = null,
+    string? Notes = null,
+    string? ProofImageUrl = null
+) : IRequest<Result<List<Guid>>>;
+
 public record RecordPaymentCommand(
     Guid ChargeId,
     decimal Amount,

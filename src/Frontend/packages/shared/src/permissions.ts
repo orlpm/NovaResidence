@@ -55,6 +55,7 @@ export const PERMISSIONS = {
   INCIDENTS_EDIT: 'incidents.edit',
   INCIDENTS_ASSIGN: 'incidents.assign',
   INCIDENTS_CLOSE: 'incidents.close',
+  INCIDENTS_STEP_BACK: 'incidents.step_back',
   INCIDENTS_DELETE: 'incidents.delete',
   INCIDENTS_VIEW_ALL: 'incidents.view_all',
 

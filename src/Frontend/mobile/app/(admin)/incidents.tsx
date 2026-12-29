@@ -5,6 +5,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View
 } from 'react-native'
 import {
@@ -18,10 +19,13 @@ import {
 import {
   condominiumService,
   IncidentListDto,
+  IncidentPriority,
   incidentPriorityNames,
   incidentService,
   IncidentStatus,
   incidentStatusNames,
+  IncidentType,
+  incidentTypeNames,
   PERMISSIONS,
   providerAppointmentService,
   ProviderOptionDto,
@@ -54,6 +58,8 @@ export default function AdminIncidentsScreen() {
   // Respect SubAdmin permissions: INCIDENTS_ASSIGN is required to assign staff
   const canAssign = hasPermission(PERMISSIONS.INCIDENTS_ASSIGN)
   const canClose = hasPermission(PERMISSIONS.INCIDENTS_CLOSE)
+  const canCreate = hasPermission(PERMISSIONS.INCIDENTS_CREATE)
+  const canStepBack = hasPermission(PERMISSIONS.INCIDENTS_STEP_BACK)
   const buildingScope = getActiveBuildingScope()
 
   const [loading, setLoading] = useState(true)
@@ -68,6 +74,18 @@ export default function AdminIncidentsScreen() {
   const [selectedAssigneeId, setSelectedAssigneeId] = useState<string>('')
   const [assignBusy, setAssignBusy] = useState(false)
   const [feedback, setFeedback] = useState<string | null>(null)
+  const [stepBackIncident, setStepBackIncident] = useState<IncidentListDto | null>(null)
+  const [stepBackReason, setStepBackReason] = useState('')
+  const [stepBackBusy, setStepBackBusy] = useState(false)
+  const [createOpen, setCreateOpen] = useState(false)
+  const [createTitle, setCreateTitle] = useState('')
+  const [createDescription, setCreateDescription] = useState('')
+  const [createLocation, setCreateLocation] = useState('')
+  const [createType, setCreateType] = useState<IncidentType>(IncidentType.Maintenance)
+  const [createPriority, setCreatePriority] = useState<IncidentPriority>(IncidentPriority.Medium)
+  const [createAssigneeId, setCreateAssigneeId] = useState('')
+  const [createBusy, setCreateBusy] = useState(false)
+  const [condominiumId, setCondominiumId] = useState(activeCondominiumId || '')
 
   const showToast = (msg: string) => {
     setFeedback(msg)
@@ -88,17 +106,19 @@ export default function AdminIncidentsScreen() {
           await setActiveCondominiumId(condoId)
         }
       }
+      setCondominiumId(condoId)
       if (!condoId) {
         setLoading(false)
         return
       }
 
       const scopeBuildingId = getActiveBuildingScope().buildingId
+      const canPickStaff = canAssign || canCreate
 
       const [incList, staffRes, provRes] = await Promise.all([
         incidentService.getByCondominium(condoId).catch(() => []),
-        canAssign ? userManagementService.getStaffUsers(condoId).catch(() => []) : [],
-        canAssign ? providerAppointmentService.getProviders(condoId).catch(() => []) : []
+        canPickStaff ? userManagementService.getStaffUsers(condoId).catch(() => []) : [],
+        canPickStaff ? providerAppointmentService.getProviders(condoId).catch(() => []) : []
       ])
 
       setIncidents(
@@ -119,6 +139,7 @@ export default function AdminIncidentsScreen() {
     user?.condominiumId,
     activeCondominiumId,
     canAssign,
+    canCreate,
     setActiveCondominiumId,
     getActiveBuildingScope
   ])
@@ -144,6 +165,62 @@ export default function AdminIncidentsScreen() {
       showToast(toDisplayableApiError(err, 'No se pudo asignar el responsable').message)
     } finally {
       setAssignBusy(false)
+    }
+  }
+
+  const handleStepBack = async () => {
+    if (!stepBackIncident || !stepBackReason.trim()) {
+      showToast('Escribe por qué se regresa la incidencia')
+      return
+    }
+    setStepBackBusy(true)
+    try {
+      await incidentService.stepBack(stepBackIncident.id, { reason: stepBackReason.trim() })
+      await haptics.success()
+      setStepBackIncident(null)
+      setStepBackReason('')
+      showToast('Incidencia regresada al estatus anterior')
+      await loadIncidentsAndStaff()
+    } catch (err) {
+      await haptics.error()
+      showToast(toDisplayableApiError(err, 'No se pudo regresar la incidencia').message)
+    } finally {
+      setStepBackBusy(false)
+    }
+  }
+
+  const handleCreateIncident = async () => {
+    if (!user?.id || !condominiumId || !createTitle.trim() || !createDescription.trim()) {
+      showToast('Completa título y descripción')
+      return
+    }
+    setCreateBusy(true)
+    try {
+      const createdId = await incidentService.create({
+        condominiumId,
+        reportedById: user.id,
+        title: createTitle.trim(),
+        description: createDescription.trim(),
+        type: createType,
+        priority: createPriority,
+        location: createLocation.trim() || null
+      })
+      if (canAssign && createAssigneeId && createdId) {
+        await incidentService.assign(createdId, { assigneeId: createAssigneeId })
+      }
+      await haptics.success()
+      setCreateOpen(false)
+      setCreateTitle('')
+      setCreateDescription('')
+      setCreateLocation('')
+      setCreateAssigneeId('')
+      showToast(createAssigneeId ? 'Incidencia creada y asignada' : 'Incidencia creada')
+      await loadIncidentsAndStaff()
+    } catch (err) {
+      await haptics.error()
+      showToast(toDisplayableApiError(err, 'No se pudo crear la incidencia').message)
+    } finally {
+      setCreateBusy(false)
     }
   }
 
@@ -196,6 +273,17 @@ export default function AdminIncidentsScreen() {
               : 'Vista de seguimiento de incidencias (SubAdmin)'
         }
       />
+
+      {canCreate ? (
+        <View style={styles.createBar}>
+          <BigButton
+            testID="admin-create-incident-button"
+            label="Nueva incidencia"
+            onPress={() => setCreateOpen(true)}
+            icon={<UserPlus size={18} color="#ffffff" />}
+          />
+        </View>
+      ) : null}
 
       {feedback ? (
         <View style={styles.toastBanner}>
@@ -269,7 +357,7 @@ export default function AdminIncidentsScreen() {
                 meta={`Responsable: ${inc.assignedToName || 'Sin asignar'} · Prioridad ${
                   incidentPriorityNames[inc.priority]
                 }`}
-                badgeLabel={incidentStatusNames[inc.status]}
+                badgeLabel={inc.statusName || incidentStatusNames[inc.status]}
                 badgeTone={
                   inc.status >= 3 ? 'success' : inc.assignedToName ? 'info' : 'warning'
                 }
@@ -292,6 +380,19 @@ export default function AdminIncidentsScreen() {
                     : canClose && inc.status === IncidentStatus.Resolved
                       ? () => handleCloseIncident(inc.id)
                       : undefined
+                }
+                secondaryActionLabel={
+                  canStepBack && inc.status !== IncidentStatus.Open
+                    ? 'Regresar al estatus anterior'
+                    : undefined
+                }
+                onSecondaryActionPress={
+                  canStepBack && inc.status !== IncidentStatus.Open
+                    ? () => {
+                        setStepBackIncident(inc)
+                        setStepBackReason('')
+                      }
+                    : undefined
                 }
               />
             )
@@ -385,6 +486,127 @@ export default function AdminIncidentsScreen() {
           onPress={handleAssignSubmit}
         />
       </BottomSheet>
+
+      <BottomSheet
+        visible={!!stepBackIncident}
+        title="Regresar incidencia"
+        subtitle={stepBackIncident ? `${stepBackIncident.title} · ${incidentStatusNames[stepBackIncident.status]}` : ''}
+        onClose={() => setStepBackIncident(null)}
+      >
+        <Text style={styles.sectionLabel}>Motivo</Text>
+        <TextInput
+          testID="incident-step-back-reason"
+          value={stepBackReason}
+          onChangeText={setStepBackReason}
+          placeholder="Ejemplo: la evidencia no corresponde al reporte."
+          placeholderTextColor={colors.text.muted}
+          multiline
+          style={[styles.input, styles.textarea]}
+        />
+        <BigButton
+          testID="confirm-step-back-button"
+          label="Regresar al estatus anterior"
+          loading={stepBackBusy}
+          disabled={!stepBackReason.trim()}
+          onPress={handleStepBack}
+        />
+      </BottomSheet>
+
+      <BottomSheet
+        visible={createOpen}
+        title="Nueva incidencia"
+        subtitle="Queda asignada al personal que elijas"
+        onClose={() => setCreateOpen(false)}
+      >
+        <Text style={styles.sectionLabel}>Título</Text>
+        <TextInput
+          testID="admin-incident-title-input"
+          value={createTitle}
+          onChangeText={setCreateTitle}
+          placeholder="Ejemplo: Fuga en cisterna"
+          placeholderTextColor={colors.text.muted}
+          style={styles.input}
+        />
+        <Text style={styles.sectionLabel}>Descripción</Text>
+        <TextInput
+          value={createDescription}
+          onChangeText={setCreateDescription}
+          placeholder="Qué hay que revisar y dónde."
+          placeholderTextColor={colors.text.muted}
+          multiline
+          style={[styles.input, styles.textarea]}
+        />
+        <Text style={styles.sectionLabel}>Lugar</Text>
+        <TextInput
+          value={createLocation}
+          onChangeText={setCreateLocation}
+          placeholder="Ejemplo: Sótano Torre A"
+          placeholderTextColor={colors.text.muted}
+          style={styles.input}
+        />
+        <Text style={styles.sectionLabel}>Tipo</Text>
+        <View style={styles.choiceRow}>
+          {[
+            IncidentType.Maintenance,
+            IncidentType.Plumbing,
+            IncidentType.Electrical,
+            IncidentType.Cleaning,
+            IncidentType.Security,
+            IncidentType.CommonArea
+          ].map((type) => (
+            <Pressable
+              key={type}
+              onPress={() => setCreateType(type)}
+              style={[styles.choiceChip, createType === type && styles.choiceChipActive]}
+            >
+              <Text style={[styles.choiceChipText, createType === type && styles.choiceChipTextActive]}>
+                {incidentTypeNames[type]}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+        <Text style={styles.sectionLabel}>Prioridad</Text>
+        <View style={styles.choiceRow}>
+          {[IncidentPriority.Low, IncidentPriority.Medium, IncidentPriority.High, IncidentPriority.Urgent].map((priority) => (
+            <Pressable
+              key={priority}
+              onPress={() => setCreatePriority(priority)}
+              style={[styles.choiceChip, createPriority === priority && styles.choiceChipActive]}
+            >
+              <Text style={[styles.choiceChipText, createPriority === priority && styles.choiceChipTextActive]}>
+                {incidentPriorityNames[priority]}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+        {canAssign ? (
+          <>
+            <Text style={styles.sectionLabel}>Asignar a</Text>
+            <Pressable
+              onPress={() => setCreateAssigneeId('')}
+              style={[styles.assigneeItem, createAssigneeId === '' && styles.assigneeItemActive]}
+            >
+              <Text style={styles.assigneeName}>Sin asignar por ahora</Text>
+            </Pressable>
+            {staffList.map((staff) => (
+              <Pressable
+                key={staff.id}
+                onPress={() => setCreateAssigneeId(staff.id)}
+                style={[styles.assigneeItem, createAssigneeId === staff.id && styles.assigneeItemActive]}
+              >
+                <Text style={styles.assigneeName}>{staff.firstName} {staff.lastName}</Text>
+                <Text style={styles.assigneeMeta}>{staff.defaultRole}</Text>
+              </Pressable>
+            ))}
+          </>
+        ) : null}
+        <BigButton
+          testID="confirm-create-incident-button"
+          label={createAssigneeId ? 'Crear y asignar' : 'Crear incidencia'}
+          loading={createBusy}
+          onPress={handleCreateIncident}
+        />
+      </BottomSheet>
     </View>
   )
 }
@@ -393,6 +615,29 @@ function createStyles(colors: AppColors) {
   return StyleSheet.create({
     fill: { flex: 1, width: '100%' },
   root: { flex: 1, width: '100%', backgroundColor: colors.surface.background },
+  createBar: { paddingHorizontal: spacing.xl, paddingTop: spacing.md },
+  input: {
+    borderWidth: 1,
+    borderColor: colors.surface.border,
+    borderRadius: radius.lg,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    color: colors.text.primary,
+    backgroundColor: colors.surface.background,
+    marginBottom: spacing.sm
+  },
+  textarea: { minHeight: 88, textAlignVertical: 'top' },
+  choiceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.md },
+  choiceChip: {
+    borderWidth: 1,
+    borderColor: colors.surface.border,
+    borderRadius: radius.lg,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm
+  },
+  choiceChipActive: { backgroundColor: colors.brand[600], borderColor: colors.brand[600] },
+  choiceChipText: { color: colors.text.secondary, fontWeight: '600' },
+  choiceChipTextActive: { color: '#ffffff' },
   toastBanner: {
     flexDirection: 'row',
     alignItems: 'center',

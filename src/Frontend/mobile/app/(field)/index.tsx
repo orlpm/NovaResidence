@@ -115,7 +115,7 @@ export default function FieldTasksScreen() {
   const handleStartWork = async (task: IncidentListDto) => {
     setProcessingId(task.id)
     try {
-      if (task.status === IncidentStatus.Open || task.status === IncidentStatus.Reopened) {
+      if (task.status === IncidentStatus.Open) {
         await incidentService.acknowledge(task.id)
       }
       await incidentService.startProgress(task.id)
@@ -133,6 +133,18 @@ export default function FieldTasksScreen() {
 
   const pickEvidencePhoto = async (fromCamera: boolean) => {
     try {
+      const permission = fromCamera
+        ? await ImagePicker.requestCameraPermissionsAsync()
+        : await ImagePicker.requestMediaLibraryPermissionsAsync()
+      if (!permission.granted) {
+        showToast(
+          fromCamera
+            ? 'Activa el permiso de la cámara para tomar la evidencia.'
+            : 'Activa el permiso de fotos para adjuntar la evidencia.'
+        )
+        return
+      }
+
       const res = fromCamera
         ? await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.82 })
         : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.82 })
@@ -145,8 +157,8 @@ export default function FieldTasksScreen() {
           size: asset.fileSize
         })
       }
-    } catch {
-      // Ignore camera error
+    } catch (err) {
+      showToast(toDisplayableApiError(err, 'No se pudo abrir la cámara o la galería.').message)
     }
   }
 
@@ -169,10 +181,7 @@ export default function FieldTasksScreen() {
         }
       }
 
-      if (
-        resolvingTask.status === IncidentStatus.Open ||
-        resolvingTask.status === IncidentStatus.Reopened
-      ) {
+      if (resolvingTask.status === IncidentStatus.Open) {
         await incidentService.acknowledge(resolvingTask.id).catch(() => {})
       }
       if (resolvingTask.status !== IncidentStatus.InProgress) {
@@ -180,13 +189,14 @@ export default function FieldTasksScreen() {
       }
 
       const finalNotes = uploadedEvidenceUrl
-        ? `${resolutionNote.trim()} [Evidencia: ${uploadedEvidenceUrl}]`
+        ? `${resolutionNote.trim()}\nEvidencia fotográfica adjunta.`
         : resolutionNote.trim()
 
       await incidentService.resolve(resolvingTask.id, {
         resolvedById: user.id,
         resolutionNotes: finalNotes,
-        actualCost: 0
+        actualCost: 0,
+        evidenceUrl: uploadedEvidenceUrl
       })
 
       await haptics.success()
@@ -207,7 +217,7 @@ export default function FieldTasksScreen() {
   const counts = useMemo(
     () => ({
       pending: incidents.filter((i) =>
-        [IncidentStatus.Open, IncidentStatus.Acknowledged, IncidentStatus.Reopened].includes(
+        [IncidentStatus.Open, IncidentStatus.Acknowledged].includes(
           i.status
         )
       ).length,
@@ -222,7 +232,7 @@ export default function FieldTasksScreen() {
   const filteredTasks = useMemo(() => {
     if (activeTab === 'pending') {
       return incidents.filter((i) =>
-        [IncidentStatus.Open, IncidentStatus.Acknowledged, IncidentStatus.Reopened].includes(
+        [IncidentStatus.Open, IncidentStatus.Acknowledged].includes(
           i.status
         )
       )

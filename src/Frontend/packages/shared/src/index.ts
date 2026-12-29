@@ -5,6 +5,7 @@ export * from './apiClient'
 
 export * from './services/authService'
 export * from './services/accountService'
+export * from './services/privacyService'
 export * from './services/visitService'
 export * from './services/operationsService'
 export * from './services/billingService'

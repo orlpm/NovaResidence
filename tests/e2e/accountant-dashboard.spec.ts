@@ -58,7 +58,7 @@ test.describe('Accountant dashboard KPIs', () => {
         concept: `Cuota de tablero ${apiProfile.readableLabel}`,
         feeType: 0,
         amount: chargeAmount,
-        dueDate: new Date(now.getTime() + 5 * 24 * 60 * 60 * 1000).toISOString(),
+        dueDate: new Date(now.getFullYear(), now.getMonth() + 1, 0, 12).toISOString(),
         billingPeriodMonth: now.getMonth() + 1,
         billingPeriodYear: now.getFullYear(),
         applyLateFee: false,

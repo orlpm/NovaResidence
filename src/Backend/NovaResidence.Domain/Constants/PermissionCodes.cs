@@ -58,6 +58,7 @@ public static class PermissionCodes
     public const string INCIDENTS_EDIT = "incidents.edit";
     public const string INCIDENTS_ASSIGN = "incidents.assign";
     public const string INCIDENTS_CLOSE = "incidents.close";
+    public const string INCIDENTS_STEP_BACK = "incidents.step_back";
     public const string INCIDENTS_DELETE = "incidents.delete";
     public const string INCIDENTS_VIEW_ALL = "incidents.view_all";
     

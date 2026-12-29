@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { Briefcase, LayoutDashboard, LogOut, Menu, Moon, Sun, X } from 'lucide-react'
 import { NotificationBell } from '../components/NotificationBell'
+import AccountLink from '../components/privacy/AccountLink'
 import { useBackgroundPattern } from '../components/BackgroundPattern'
 import { useTheme } from '../contexts/ThemeContext'
 import { useAuthStore } from '../stores/authStore'
@@ -86,6 +87,7 @@ export default function ProviderLayout() {
 
             <div className="flex items-center space-x-4">
               <NotificationBell />
+              <AccountLink />
               <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
                 {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
               </button>

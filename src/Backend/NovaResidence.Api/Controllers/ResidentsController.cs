@@ -1,5 +1,7 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using NovaResidence.Api.Security;
 using NovaResidence.Application.Common.Interfaces;
 using NovaResidence.Domain.Entities.Condominiums;
 using NovaResidence.Shared.Models;
@@ -17,6 +19,7 @@ public class ResidentsController : ControllerBase
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<ResidentsController> _logger;
     private readonly IConfiguration _configuration;
+    private readonly ITenantAccessService _tenantAccessService;
 
     public ResidentsController(
         IResidentRepository residentRepository,
@@ -24,7 +27,8 @@ public class ResidentsController : ControllerBase
         IBuildingRepository buildingRepository,
         IUnitOfWork unitOfWork,
         ILogger<ResidentsController> logger,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        ITenantAccessService tenantAccessService)
     {
         _residentRepository = residentRepository;
         _unitRepository = unitRepository;
@@ -32,6 +36,7 @@ public class ResidentsController : ControllerBase
         _unitOfWork = unitOfWork;
         _logger = logger;
         _configuration = configuration;
+        _tenantAccessService = tenantAccessService;
     }
 
     /// <summary>
@@ -52,7 +57,8 @@ public class ResidentsController : ControllerBase
             r.IsRegistered,
             r.IsActive,
             r.MoveInDate,
-            r.MoveOutDate
+            r.MoveOutDate,
+            r.PaysMaintenanceFees
         )).ToList();
 
         return Ok(ApiResponse<List<ResidentDto>>.SuccessResponse(result));
@@ -77,6 +83,7 @@ public class ResidentsController : ControllerBase
             r.IsActive,
             r.MoveInDate,
             r.MoveOutDate,
+            r.PaysMaintenanceFees,
             r.UnitId,
             r.Unit?.UnitNumber ?? "",
             r.Unit?.Building?.Name ?? "",
@@ -110,7 +117,8 @@ public class ResidentsController : ControllerBase
             resident.IsRegistered,
             resident.IsActive,
             resident.MoveInDate,
-            resident.MoveOutDate
+            resident.MoveOutDate,
+            resident.PaysMaintenanceFees
         );
 
         return Ok(ApiResponse<ResidentDto>.SuccessResponse(result));
@@ -151,6 +159,7 @@ public class ResidentsController : ControllerBase
             resident.IsActive,
             resident.MoveInDate,
             resident.MoveOutDate,
+            resident.PaysMaintenanceFees,
             resident.UnitId,
             unit?.UnitNumber ?? "N/A",
             unit?.Building?.Name ?? "N/A",
@@ -167,18 +176,22 @@ public class ResidentsController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateResidentRequest request)
     {
-        // Verify unit exists
         var unit = await _unitRepository.GetByIdAsync(request.UnitId);
         if (unit == null)
         {
             return NotFound(ApiResponse<object>.FailureResponse("Unidad no encontrada"));
         }
 
-        // Parse resident type
         if (!Enum.TryParse<ResidentType>(request.Type, true, out var residentType))
         {
             residentType = ResidentType.Owner;
         }
+
+        if (!await CanManageUnitResidentsAsync(request.UnitId))
+            return StatusCode(403, ApiResponse<object>.FailureResponse("No puedes registrar residentes en esta unidad"));
+
+        if (!IsCondoStaff() && residentType == ResidentType.Owner)
+            return BadRequest(ApiResponse<object>.FailureResponse("Solo administración puede registrar un propietario"));
 
         var resident = Resident.Create(
             request.UnitId,
@@ -188,6 +201,7 @@ public class ResidentsController : ControllerBase
             request.PhoneNumber ?? string.Empty,
             residentType
         );
+        resident.SetPaysMaintenanceFees(request.PaysMaintenanceFees);
 
         await _residentRepository.AddAsync(resident);
         await _unitOfWork.SaveChangesAsync();
@@ -217,6 +231,9 @@ public class ResidentsController : ControllerBase
             return NotFound(ApiResponse<object>.FailureResponse("Residente no encontrado"));
         }
 
+        if (!await CanManageUnitResidentsAsync(resident.UnitId))
+            return StatusCode(403, ApiResponse<object>.FailureResponse("No puedes modificar residentes de esta unidad"));
+
         resident.Update(
             request.FirstName ?? resident.FirstName,
             request.LastName ?? resident.LastName,
@@ -229,6 +246,9 @@ public class ResidentsController : ControllerBase
         {
             resident.ChangeType(residentType);
         }
+
+        if (request.PaysMaintenanceFees.HasValue)
+            resident.SetPaysMaintenanceFees(request.PaysMaintenanceFees.Value);
 
         await _unitOfWork.SaveChangesAsync();
 
@@ -258,12 +278,41 @@ public class ResidentsController : ControllerBase
             return NotFound(ApiResponse<object>.FailureResponse("Residente no encontrado"));
         }
 
+        if (!await CanManageUnitResidentsAsync(resident.UnitId))
+            return StatusCode(403, ApiResponse<object>.FailureResponse("No puedes eliminar residentes de esta unidad"));
+
+        var caller = User.FindFirst("userId")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (Guid.TryParse(caller, out var callerId) && resident.UserId == callerId)
+            return BadRequest(ApiResponse<object>.FailureResponse("No puedes eliminar tu propia ficha"));
+
         resident.Deactivate();
         await _unitOfWork.SaveChangesAsync();
 
         _logger.LogInformation("Resident {Id} deactivated", id);
 
         return Ok(ApiResponse<object>.SuccessResponse(null, "Residente eliminado"));
+    }
+
+    private bool IsCondoStaff()
+    {
+        var role = User.FindFirst(ClaimTypes.Role)?.Value ?? User.FindFirst("role")?.Value ?? string.Empty;
+        return role.Equals("admin", StringComparison.OrdinalIgnoreCase)
+            || role.Equals("subadmin", StringComparison.OrdinalIgnoreCase)
+            || role.Equals("superadmin", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private async Task<bool> CanManageUnitResidentsAsync(Guid unitId)
+    {
+        if (IsCondoStaff())
+            return await _tenantAccessService.CanAccessUnitAsync(User, unitId);
+
+        var raw = User.FindFirst("userId")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (!Guid.TryParse(raw, out var userId))
+            return false;
+
+        var residents = await _residentRepository.GetActiveResidentsByUnitAsync(unitId);
+        return residents.Any(resident =>
+            resident.UserId == userId && resident.Type == ResidentType.Owner && resident.IsActive);
     }
 
     /// <summary>
@@ -278,6 +327,9 @@ public class ResidentsController : ControllerBase
         {
             return NotFound(ApiResponse<object>.FailureResponse("Residente no encontrado"));
         }
+
+        if (!await CanManageUnitResidentsAsync(resident.UnitId))
+            return StatusCode(403, ApiResponse<object>.FailureResponse("No puedes invitar residentes de esta unidad"));
 
         if (resident.IsRegistered)
         {
@@ -405,7 +457,8 @@ public record ResidentDto(
     bool IsRegistered,
     bool IsActive,
     DateTime? MoveInDate,
-    DateTime? MoveOutDate
+    DateTime? MoveOutDate,
+    bool PaysMaintenanceFees = false
 );
 
 public record ResidentWithUnitDto(
@@ -419,6 +472,7 @@ public record ResidentWithUnitDto(
     bool IsActive,
     DateTime? MoveInDate,
     DateTime? MoveOutDate,
+    bool PaysMaintenanceFees,
     Guid UnitId,
     string UnitNumber,
     string BuildingName,
@@ -432,7 +486,8 @@ public record CreateResidentRequest(
     string LastName,
     string Email,
     string? PhoneNumber = null,
-    string Type = "Owner"
+    string Type = "Owner",
+    bool PaysMaintenanceFees = false
 );
 
 public record UpdateResidentRequest(
@@ -440,5 +495,6 @@ public record UpdateResidentRequest(
     string? LastName = null,
     string? Email = null,
     string? PhoneNumber = null,
-    string? Type = null
+    string? Type = null,
+    bool? PaysMaintenanceFees = null
 );

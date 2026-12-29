@@ -95,6 +95,7 @@ public class RolePermissionSeeder
             PermissionCodes.INCIDENTS_EDIT,
             PermissionCodes.INCIDENTS_ASSIGN,
             PermissionCodes.INCIDENTS_CLOSE,
+            PermissionCodes.INCIDENTS_STEP_BACK,
             PermissionCodes.INCIDENTS_DELETE,
             PermissionCodes.INCIDENTS_VIEW_ALL,
             
@@ -161,6 +162,7 @@ public class RolePermissionSeeder
             PermissionCodes.INCIDENTS_CREATE,
             PermissionCodes.INCIDENTS_ASSIGN,
             PermissionCodes.INCIDENTS_CLOSE,
+            PermissionCodes.INCIDENTS_STEP_BACK,
             PermissionCodes.INCIDENTS_VIEW_ALL,
             PermissionCodes.RESERVATIONS_VIEW,
             PermissionCodes.RESERVATIONS_MANAGE,

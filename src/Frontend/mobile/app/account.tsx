@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useCallback, useState } from 'react'
 import {
   ScrollView,
   StyleSheet,
@@ -6,12 +6,12 @@ import {
   TextInput,
   View
 } from 'react-native'
-import { useRouter } from 'expo-router'
+import { useFocusEffect, useRouter } from 'expo-router'
 import { Bell, Trash2 } from 'lucide-react-native'
 import { accountService, toDisplayableApiError } from '@novaresidence/shared'
 import { useAuthStore } from '../src/stores/authStore'
 import { BigButton } from '../src/components/ui'
-import { enablePushOnThisDevice } from '../src/lib/pushRegistration'
+import { enablePushOnThisDevice, getPushPermission } from '../src/lib/pushRegistration'
 import { radius, spacing, useThemeColors, type AppColors } from '../src/theme/tokens'
 
 export default function AccountScreen() {
@@ -22,8 +22,23 @@ export default function AccountScreen() {
 
   const [pushMessage, setPushMessage] = useState<string | null>(null)
   const [pushError, setPushError] = useState<string | null>(null)
+  const [pushEnabled, setPushEnabled] = useState(false)
   const [enablingPush, setEnablingPush] = useState(false)
   const [testingPush, setTestingPush] = useState(false)
+
+  useFocusEffect(useCallback(() => {
+    let active = true
+    getPushPermission()
+      .then((status) => {
+        if (active) setPushEnabled(status === 'granted')
+      })
+      .catch(() => {
+        if (active) setPushEnabled(false)
+      })
+    return () => {
+      active = false
+    }
+  }, []))
 
   const [password, setPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
@@ -37,8 +52,10 @@ export default function AccountScreen() {
     setPushMessage(null)
     try {
       const result = await enablePushOnThisDevice()
-      if (result.ok) setPushMessage(result.message)
-      else setPushError(result.message)
+      if (result.ok) {
+        setPushEnabled(true)
+        setPushMessage(result.message)
+      } else setPushError(result.message)
     } catch (error) {
       setPushError(toDisplayableApiError(error, 'No se pudieron activar los avisos').message)
     } finally {
@@ -89,15 +106,21 @@ export default function AccountScreen() {
           <Text style={styles.cardTitle}>Avisos</Text>
         </View>
         <Text style={styles.body}>
-          En este navegador pedimos permiso y registramos el dispositivo. Cuando la app esté instalada, el mismo botón pide el permiso de Apple o de Android y guarda ese token.
+          {pushEnabled
+            ? 'Este dispositivo ya puede recibir avisos de DomusCond.'
+            : 'Al entrar te pedimos el permiso. Si no lo aceptaste, puedes activarlos aquí.'}
         </Text>
-        <BigButton
-          testID="account-enable-push"
-          label="Activar avisos"
-          variant="primary"
-          loading={enablingPush}
-          onPress={enablePush}
-        />
+        {pushEnabled ? (
+          <Text testID="account-push-enabled" style={styles.ok}>Ya están activados los avisos.</Text>
+        ) : (
+          <BigButton
+            testID="account-enable-push"
+            label="Activar avisos"
+            variant="primary"
+            loading={enablingPush}
+            onPress={enablePush}
+          />
+        )}
         <BigButton
           testID="account-test-push"
           label="Enviar aviso de prueba"
@@ -111,6 +134,17 @@ export default function AccountScreen() {
         {pushError ? (
           <Text testID="account-push-status" style={styles.error}>{pushError}</Text>
         ) : null}
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Aviso de privacidad</Text>
+        <Text style={styles.body}>Consulta el aviso vigente y firma la versión que te corresponde.</Text>
+        <BigButton
+          testID="account-privacy"
+          label="Ver aviso de privacidad"
+          variant="secondary"
+          onPress={() => router.push('/privacy')}
+        />
       </View>
 
       <View style={styles.card}>

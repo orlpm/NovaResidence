@@ -145,6 +145,57 @@ public static class PostgresSchemaPatch
             );
             CREATE UNIQUE INDEX IF NOT EXISTS "IX_CommunicationSweeps_DayKey"
                 ON ops."CommunicationSweeps" ("DayKey");
+            """),
+        new(
+            "007_resident_pays_maintenance",
+            """
+            ALTER TABLE condo."Residents" ADD COLUMN IF NOT EXISTS "PaysMaintenanceFees" boolean NOT NULL DEFAULT false;
+            UPDATE condo."Residents" SET "PaysMaintenanceFees" = true WHERE "Type" = 1;
+            """),
+        new(
+            "008_provider_appointments",
+            """
+            CREATE TABLE IF NOT EXISTS "ProviderAppointments" (
+                "Id" uuid NOT NULL PRIMARY KEY,
+                "CondominiumId" uuid NOT NULL,
+                "ProviderUserId" uuid NOT NULL,
+                "Title" character varying(200) NOT NULL,
+                "ScheduledAt" timestamp with time zone NOT NULL,
+                "Notes" text NULL,
+                "Status" integer NOT NULL,
+                "CreatedAt" timestamp with time zone NOT NULL,
+                "CreatedBy" text NULL,
+                "UpdatedAt" timestamp with time zone NULL,
+                "UpdatedBy" text NULL,
+                "IsDeleted" boolean NOT NULL DEFAULT false,
+                "DeletedAt" timestamp with time zone NULL,
+                "DeletedBy" text NULL
+            );
+            CREATE INDEX IF NOT EXISTS "IX_ProviderAppointments_CondominiumId"
+                ON "ProviderAppointments" ("CondominiumId");
+            CREATE INDEX IF NOT EXISTS "IX_ProviderAppointments_ProviderUserId"
+                ON "ProviderAppointments" ("ProviderUserId");
+            """),
+        new(
+            "009_privacy_acceptances",
+            """
+            CREATE TABLE IF NOT EXISTS auth."PrivacyAcceptances" (
+                "Id" uuid NOT NULL PRIMARY KEY,
+                "UserId" uuid NOT NULL,
+                "NoticeKey" character varying(64) NOT NULL,
+                "Audience" character varying(64) NOT NULL,
+                "Version" character varying(32) NOT NULL,
+                "ContentHash" character varying(64) NOT NULL,
+                "SignerName" character varying(160) NOT NULL,
+                "UserRole" character varying(32) NOT NULL,
+                "AcceptsSecondaryPurposes" boolean NOT NULL,
+                "Channel" character varying(16) NOT NULL,
+                "IpAddress" character varying(64) NULL,
+                "UserAgent" character varying(400) NULL,
+                "AcceptedAt" timestamp with time zone NOT NULL
+            );
+            CREATE UNIQUE INDEX IF NOT EXISTS "IX_PrivacyAcceptances_UserId_NoticeKey_Version"
+                ON auth."PrivacyAcceptances" ("UserId", "NoticeKey", "Version");
             """)
     ];
 

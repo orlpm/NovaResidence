@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import SimplifiedPrivacyNotice from '../../components/privacy/SimplifiedPrivacyNotice'
 import { ArrowRight, Mail, Lock, User, Phone } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { authService } from '../../lib/authService'
@@ -199,6 +200,8 @@ function Register() {
             />
           </div>
         </div>
+
+        <SimplifiedPrivacyNotice />
 
         <button
           type="submit"

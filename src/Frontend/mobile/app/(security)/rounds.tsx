@@ -46,7 +46,7 @@ export default function SecurityRoundsScreen() {
   const [rounds, setRounds] = useState<SecurityRoundDto[]>([])
 
   const [selectedArea, setSelectedArea] = useState<string>(QUICK_AREAS[0])
-  const [notes, setNotes] = useState('Sin novedad, puertas y luminarias en orden.')
+  const [notes, setNotes] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [feedback, setFeedback] = useState<string | null>(null)
 
@@ -161,7 +161,7 @@ export default function SecurityRoundsScreen() {
             onChangeText={setNotes}
             multiline
             style={styles.input}
-            placeholder="Anota cualquier hallazgo o novedad…"
+            placeholder="Ejemplo: Sin novedad, puertas y luminarias en orden."
             placeholderTextColor={colors.text.muted}
           />
 

@@ -15,9 +15,11 @@ tags:
     timeout: 60000
 - assertVisible: ".*SubAdmin de Bolsillo.*"
 - tapOn: "Avisos"
+- tapOn: "Redactar aviso"
 - extendedWaitUntil:
     visible:
       id: "admin-announcement-title-input"
     timeout: 20000
 - assertVisible:
     id: "admin-publish-announcement-button"
+- assertNotVisible: "Visitas"

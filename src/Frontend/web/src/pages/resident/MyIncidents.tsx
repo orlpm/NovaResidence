@@ -62,8 +62,9 @@ function MyIncidents() {
       case IncidentStatus.Closed:
       case IncidentStatus.Resolved:
         return <CheckCircleIcon className="w-5 h-5 text-green-600" />;
+      case IncidentStatus.Cancelled:
+        return <ClockIcon className="w-5 h-5 text-gray-500" />;
       case IncidentStatus.Open:
-      case IncidentStatus.Reopened:
         return <ExclamationTriangleIcon className="w-5 h-5 text-red-600" />;
       default:
         return <ClockIcon className="w-5 h-5 text-yellow-600" />;
@@ -75,8 +76,9 @@ function MyIncidents() {
       case IncidentStatus.Closed:
       case IncidentStatus.Resolved:
         return 'bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-300 border-green-200 dark:border-green-800';
+      case IncidentStatus.Cancelled:
+        return 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700';
       case IncidentStatus.Open:
-      case IncidentStatus.Reopened:
         return 'bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300 border-red-200 dark:border-red-800';
       case IncidentStatus.InProgress:
         return 'bg-blue-50 dark:bg-blue-900/20 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-800';
